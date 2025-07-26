@@ -1,7 +1,7 @@
-model: 'yolov8n.pt'
+model: 'yolov10n.pt'
 data: '../../dataset/dataset_ultralytics/data.yaml'
 pretrained: True
-epochs: 20
+epochs: 40
 imgsz: 640
 batch: 16
 project: '../../runs'
