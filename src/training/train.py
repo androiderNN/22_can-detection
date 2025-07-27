@@ -31,9 +31,9 @@ def main():
     results = model.train(
         resume=args['resume'],
         data=args['data'],
-        pretrained=args['pretrained'],
-        imgsz=args['imgsz'],
+        pretrained=True,
         epochs=args['epochs'],
+        patience=args['patience'],
         batch=args['batch'],
         project=args['project'],
         name=run_name,

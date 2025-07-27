@@ -1,8 +1,7 @@
 model: 'yolov10n.pt'
 resume: False
 data: '../../dataset/dataset_ultralytics/data.yaml'
-pretrained: True
 epochs: 40
-imgsz: 640
+patience: 3
 batch: 16
 project: '../../runs'
