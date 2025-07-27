@@ -29,15 +29,10 @@ def main():
 
     # モデルの学習
     results = model.train(
-        resume=args['resume'],
-        data=args['data'],
         pretrained=True,
-        epochs=args['epochs'],
-        patience=args['patience'],
-        batch=args['batch'],
-        project=args['project'],
         name=run_name,
-        device=device
+        device=device,
+        **args['train_params']
     )
 
     print('Training finished.')
