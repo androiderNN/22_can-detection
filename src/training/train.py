@@ -29,6 +29,7 @@ def main():
 
     # モデルの学習
     results = model.train(
+        resume=args['resume'],
         data=args['data'],
         pretrained=args['pretrained'],
         imgsz=args['imgsz'],

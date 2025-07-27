@@ -1,4 +1,5 @@
 model: 'yolov10n.pt'
+resume: False
 data: '../../dataset/dataset_ultralytics/data.yaml'
 pretrained: True
 epochs: 40
