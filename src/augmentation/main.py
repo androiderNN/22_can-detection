@@ -2,6 +2,8 @@ import yaml
 from pathlib import Path
 import shutil
 
+from flip import save_flipped_dataset
+
 
 def load_paths(yaml_path ='path.yaml'):
     with open(yaml_path, 'b') as f:
@@ -20,9 +22,10 @@ def main():
     # ツリーのコピー
     shutil.copytree(input, output, dirs_exist_ok=False)
 
+    # 反転
+    save_flipped_dataset(output)
+
 
 if __name__ == '__main__':
     main()
-
-
 
