@@ -1,5 +1,6 @@
 import yaml
 from pathlib import Path
+import os
 import shutil
 
 from flip import save_flipped_dataset
@@ -18,6 +19,9 @@ def load_paths(yaml_path ='path.yaml'):
 def main():
     # パスの設定
     input, output = load_paths()
+
+    if not os.path.exists(input):
+        raise FileNotFoundError(f'{input} not found')
 
     # ツリーのコピー
     shutil.copytree(input, output, dirs_exist_ok=False)
