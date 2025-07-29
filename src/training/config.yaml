@@ -1,8 +1,7 @@
-model: 'yolov10n.pt'
+model: 'yolov8n.pt'
 train_params:
   resume: False
   data: '../../dataset/dataset_ultralytics/data.yaml'
-  epochs: 40
-  patience: 3
-  batch: 16
+  epochs: 8
+  patience: 8
   project: '../../runs'
