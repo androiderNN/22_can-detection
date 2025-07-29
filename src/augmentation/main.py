@@ -7,7 +7,7 @@ from flip import save_flipped_dataset
 
 
 def load_paths(yaml_path ='path.yaml'):
-    with open(yaml_path, 'b') as f:
+    with open(yaml_path, 'r') as f:
         args = yaml.safe_load(f)
 
     input = Path(args['input'])
