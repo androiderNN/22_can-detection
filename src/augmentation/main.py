@@ -29,6 +29,8 @@ def main():
     # 反転
     save_flipped_dataset(output)
 
+    print('dataset saved.')
+
 
 if __name__ == '__main__':
     main()
