@@ -1,0 +1,2 @@
+input: '../../dataset/dataset_ultralytics_random'
+output: '../../dataset/yolo_random_flipped'
