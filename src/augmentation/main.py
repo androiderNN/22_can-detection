@@ -26,6 +26,15 @@ def main():
     # ツリーのコピー
     shutil.copytree(input, output, dirs_exist_ok=False)
 
+    # yamlファイル中のパス変更
+    with open(output/'data.yaml', 'r') as f:
+        config = yaml.safe_load(f)
+
+    config['path'] = str(output)
+
+    with open(output/'data.yaml', 'w') as f:
+        yaml.safe_dump(config, f)
+
     # 反転
     save_flipped_dataset(output)
 
