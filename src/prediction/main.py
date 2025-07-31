@@ -36,7 +36,7 @@ def get_image_names(dataset_path: Path) -> list:
     pass
 
 
-def predict_and_save(model: YOLO, img: Path) -> None:
+def predict_and_save(model: YOLO, img: Path, name: str =None) -> None:
     '''
     予測と結果の保存をおこなう'''
     # 予測
@@ -46,7 +46,7 @@ def predict_and_save(model: YOLO, img: Path) -> None:
         save=True,
         save_txt=True,
         save_conf=True,
-        name='img'
+        name=name
     )
 
 
