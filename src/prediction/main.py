@@ -10,16 +10,12 @@ def load_config() -> dict:
     '''
     path.yamlからパスを読み込む'''
     with open('config.yaml', 'r') as f:
-        path = yaml.safe_load(f)
+        args = yaml.safe_load(f)
 
-    args = dict()
+    args['dataset_path'] = Path(args['dataset_path'])
 
-    args['dataset_path'] = Path(path['dataset_path'])
-
-    trial_path = os.path.join(path['runs_path'], path['trial_name'])
+    trial_path = os.path.join(args['runs_path'], args['trial_name'])
     args['trial_path'] = Path(trial_path)
-
-    args['subdir_name'] = Path['dir_name']
 
     return args
 
