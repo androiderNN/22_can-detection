@@ -36,10 +36,18 @@ def get_image_names(dataset_path: Path) -> list:
     pass
 
 
-def predict(img: ndarray) -> ndarray:
+def predict_and_save(model: YOLO, img: Path) -> None:
     '''
-    画像を渡すと予測結果を返す'''
-    pass
+    予測と結果の保存をおこなう'''
+    # 予測
+    _ = model(
+        source=img,
+        max_det=5,
+        save=True,
+        save_txt=True,
+        save_conf=True,
+        name='img'
+    )
 
 
 def main():
