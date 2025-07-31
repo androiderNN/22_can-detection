@@ -59,7 +59,12 @@ def main():
     # モデルのロード
     model = load_model(args['trial_path'])
 
-    # 予測
+    # 予測と保存
+    img_names = [i for i in os.listdir(args['dataset_path']) if i.endswith('.jpg')]
+
+    for img_name in img_names:
+        img_path = args['dataset_path']/img_name
+        predict_and_save(model, img_path, name=args['dir_name'])
 
 
 if __name__ == '__main__':
