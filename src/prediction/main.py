@@ -6,18 +6,22 @@ import cv2
 from ultralytics import YOLO
 
 
-def load_path() -> Path:
+def load_config() -> dict:
     '''
     path.yamlからパスを読み込む'''
-    with open('path.yaml', 'r') as f:
+    with open('config.yaml', 'r') as f:
         path = yaml.safe_load(f)
 
-    dataset_path = Path(path['dataset_path'])
+    args = dict()
+
+    args['dataset_path'] = Path(path['dataset_path'])
 
     trial_path = os.path.join(path['runs_path'], path['trial_name'])
-    trial_path = Path(trial_path)
+    args['trial_path'] = Path(trial_path)
 
-    return dataset_path, trial_path
+    args['subdir_name'] = Path['dir_name']
+
+    return args
 
 
 def load_model(trial_path: Path) -> YOLO:
@@ -51,13 +55,11 @@ def predict_and_save(model: YOLO, img: Path, name: str =None) -> None:
 
 
 def main():
-    # パスの読み込み
-    dataset_path, trial_path = load_path()
+    # 設定の読み込み
+    args = load_config()
 
     # モデルのロード
-    model = load_model(trial_path)
-
-    # 画像の読み込み
+    model = load_model(args['trial_path'])
 
     # 予測
 
