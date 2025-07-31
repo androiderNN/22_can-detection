@@ -12,8 +12,10 @@ def load_config() -> dict:
     with open('config.yaml', 'r') as f:
         args = yaml.safe_load(f)
 
-    args['dataset_path'] = Path(args['dataset_path'])
+    # データセットのパス指定
+    args['dataset_path'] = Path(args['dataset_path'])/'images'/args['img_set']
 
+    # 使用するモデルのパス指定
     trial_path = os.path.join(args['runs_path'], args['trial_name'])
     args['trial_path'] = Path(trial_path)
 
