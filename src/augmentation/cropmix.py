@@ -17,11 +17,11 @@ def calc_iou():
     '''
     渡された座標からIoUを計算する'''
 
-def cropmix():
+def cropmix_image():
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
 
 
-def cropmix():
+def cropmix(input: Path, output: Path, num_cropmix: int):
     pass
 

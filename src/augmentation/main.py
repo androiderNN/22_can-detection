@@ -33,15 +33,15 @@ def main():
         # augmentationを適用しない画像も使用する場合
         shutil.copytree(input, output, dirs_exist_ok=False)
     else:
-        os.mkdir(args['output'])
-        os.makedirs(args['output']/'images/train')
-        os.makedirs(args['output']/'images/vel')
-        os.makedirs(args['output']/'labels/train')
-        os.makedirs(args['output']/'labels/val')
+        os.mkdir(output)
+        os.makedirs(output/'images/train')
+        os.makedirs(output/'images/vel')
+        os.makedirs(output/'labels/train')
+        os.makedirs(output/'labels/val')
 
         shutil.copy(
-            src=args['input']/'data.yaml',
-            dst=args['output']/'data.yaml'
+            src=input/'data.yaml',
+            dst=output/'data.yaml'
         )
 
 
@@ -57,7 +57,11 @@ def main():
 
     # cropmix
     if args['cropmix']:
-        cropmix(args['num_cropmix'])
+        cropmix(
+            input=input,
+            output=output,
+            num_images=args['num_cropmix']
+        )
 
 
     # flip
