@@ -108,11 +108,10 @@ def check_overlap_edge(src_obj: label, tgt_obj: label, coor: list[float]):
     return horizontal or vertical
 
 
-def cropmix_image(input: Path, output: Path, src: str, target: str):
+def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
     # パス設定
-    train_set = 'train'
     img_dir = input/'images'/train_set
     label_path = input/'labels'/train_set
 
@@ -168,30 +167,40 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
         f.writelines(target_label)
 
 
-def cropmix(input: Path, output: Path, num_cropmix: int):
+def cropmix(input: Path, output: Path, num_cropmix: int, make_val: bool =False):
     # ディレクトリとファイル名の設定
-    train_set = 'train'
-    data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
+    if make_val:
+        sets = ['train', 'val']
+    else:
+        sets = ['train']
 
-    n = 0   # 成功回数
-    c = 0   # 総試行回数
+    for train_set in sets:
+        print(f'start generating {train_set} cropmix')
+        data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 
-    while n < num_cropmix:
-        c += 1
+        n_crpmx = num_cropmix//10 if make_val else num_cropmix
 
-        # エラーが多すぎる場合は停止
-        if c >= 3*num_cropmix:
-            print('\ncropmixの試行がnum_cropmixの3倍を超過')
-            return
+        n = 0   # 成功回数
+        c = 0   # 総試行回数
 
-        # 使用する画像の選定
-        src = random.choice(data_names)
-        target = random.choice(data_names)
+        while n < n_crpmx:
+            c += 1
 
-        # 合成の実行    
-        try:
-            cropmix_image(input, output, src, target)
-            n += 1
-        except IncorrectLabelData:
-            pass
+            # エラーが多すぎる場合は停止
+            if c >= 3*n_crpmx:
+                print('\ncropmixの試行がnum_cropmixの3倍を超過')
+                return
+
+            # 使用する画像の選定
+            src = random.choice(data_names)
+            target = random.choice(data_names)
+
+            # 合成の実行
+            try:
+                cropmix_image(input, output, src, target, train_set)
+                n += 1
+            except IncorrectLabelData:
+                pass
+
+        print(f'finished generating {train_set} cropmix')
 

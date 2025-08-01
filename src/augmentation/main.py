@@ -62,7 +62,8 @@ def main():
         cropmix(
             input=input,
             output=output,
-            num_cropmix=args['num_cropmix']
+            num_cropmix=args['num_cropmix'],
+            make_val = args['make_val']
         )
 
         print('cropmix finished')
