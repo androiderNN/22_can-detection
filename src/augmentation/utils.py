@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-class IncorrectLabelData(Exception):
+class InvalidLabelData(Exception):
     '''
     合成結果が不適切なトレーニングデータになる場合の例外'''
 
