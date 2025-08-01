@@ -70,6 +70,12 @@ class label:
         # 座標の変換
         self.coor_abs = coor_yolo_to_abs(shape, coor_yolo)
 
+    def make_writable_format(self):
+        l = [self.class_id] + self.coor_yolo
+        l = [str(i) for i in l]
+        ' '.join(l) + '\n'
+        return l
+
 
 def load_label(img_shape: tuple, label_path: Path) -> list[label]:
     '''
@@ -134,8 +140,22 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     cropped_img = src_img.crop(box=src_obj.coor_abs)
     target_img.paste(cropped_img, (x, y))
 
+
+    # ラベル作成
+    target_label = [l.make_writable_format() for l in target_label]
+
+    mixed_label = [src_obj.class_id] + coor_abs_to_yolo(src_img.size, [x, y, x + src_obj.size[0], y + src_obj.size[1]])
+    mixed_label = [str(i) for i in mixed_label]
+    mixed_label = ' '.join(mixed_label) + '\n'
+
+    target_label.append(mixed_label)
+
+
     # 保存
     target_img.save(output/'images'/train_set/f'{target}_cropmix_{src}.jpg')
+
+    with open(output/'labels'/train_set/f'{target}_cropmix_{src}.txt', 'r') as f:
+        f.writelines(target_label)
 
 
 def cropmix(input: Path, output: Path, num_cropmix: int):
