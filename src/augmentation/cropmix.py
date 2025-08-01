@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from PIL import Image
 
-from utils import IncorrectLabelData, Label, coor_abs_to_yolo, load_label
+from utils import InvalidLabelData, Label, coor_abs_to_yolo, load_label
 
 
 def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
@@ -35,7 +35,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
     target_label = load_label(target_img.size, label_path/f'{target}.txt')
 
     if len(target_label) == 5:
-        raise IncorrectLabelData
+        raise InvalidLabelData
 
 
     # 対象のオブジェクトの選定
@@ -53,7 +53,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
     # 貼り付けによって辺が隠れないか判定
     # 隠れる場合は離脱
     if check_overlap_edge(src_obj, target_obj, [x, y]):
-        raise IncorrectLabelData
+        raise InvalidLabelData
 
 
     # 合成
@@ -110,7 +110,7 @@ def cropmix(input: Path, output: Path, num_cropmix: int, make_val: bool =False):
             try:
                 cropmix_image(input, output, src, target, train_set)
                 n += 1
-            except IncorrectLabelData:
+            except InvalidLabelData:
                 pass
 
         print(f'finished generating {train_set} cropmix')
