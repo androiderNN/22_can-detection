@@ -105,8 +105,8 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
 
 
     # 貼り付け先の座標の決定
-    x = random.randint(src_obj.coor_abs[0] - target_obj.shape[0], src_obj.coor_abs[2])
-    y = random.randint(src_obj.coor_abs[1] - target_obj.shape[1], src_obj.coor_abs[3])
+    x = random.randint(target_obj.coor_abs[0] - src_obj.size[0], target_obj.coor_abs[2])
+    y = random.randint(target_obj.coor_abs[1] - src_obj.size[1], target_obj.coor_abs[3])
 
     x = min(target_img.size[0] - src_obj.size[0] - 1, max(0, x))
     y = min(target_img.size[1] - src_obj.size[1] - 1, max(0, y))
