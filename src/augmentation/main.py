@@ -4,7 +4,7 @@ import os
 import shutil
 
 from cropmix import cropmix
-from flip import save_flipped_dataset
+from flip import flip
 
 
 def load_config(yaml_path ='config.yaml'):
@@ -62,7 +62,7 @@ def main():
 
     # flip
     if args['flip']:
-        save_flipped_dataset(output)
+        flip(output)
 
 
     print('dataset saved.')

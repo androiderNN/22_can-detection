@@ -41,7 +41,7 @@ def get_flipped_path(dir: Path, basename: str, ext: str) -> Path:
     return dir/f'{basename}_flip.{ext}'
 
 
-def save_flipped_dataset(dataset_path: Path):
+def flip(dataset_path: Path):
     '''
     反転したデータセットを保存する
     データセットはYOLO形式を想定'''
