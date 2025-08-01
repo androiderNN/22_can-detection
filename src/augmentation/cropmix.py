@@ -73,7 +73,7 @@ class label:
     def make_writable_format(self):
         l = [self.class_id] + self.coor_yolo
         l = [str(i) for i in l]
-        ' '.join(l) + '\n'
+        l = ' '.join(l) + '\n'
         return l
 
 
@@ -154,7 +154,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     # 保存
     target_img.save(output/'images'/train_set/f'{target}_cropmix_{src}.jpg')
 
-    with open(output/'labels'/train_set/f'{target}_cropmix_{src}.txt', 'r') as f:
+    with open(output/'labels'/train_set/f'{target}_cropmix_{src}.txt', 'w') as f:
         f.writelines(target_label)
 
 
