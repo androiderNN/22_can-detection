@@ -1,7 +1,12 @@
-import os
 import random
+import os
 from pathlib import Path
 from PIL import Image
+
+
+class IncorrectLabelData(Exception):
+    '''
+    合成結果が不適切なトレーニングデータになる場合の例外'''
 
 
 def coor_yolo_to_abs(shp: list, coor_yolo: list[float]):
@@ -116,7 +121,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     target_label = load_label(target_img.size, label_path/f'{target}.txt')
 
     if len(target_label) == 5:
-        return False
+        raise IncorrectLabelData
 
     # 画像読み込み
     src_img = Image.open(img_dir/f'{src}.jpg')
@@ -138,7 +143,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     # 貼り付けによって辺が隠れないか判定
     # 隠れる場合は離脱
     if check_overlap_edge(src_obj, target_obj, [x, y]):
-        return False
+        raise IncorrectLabelData
 
 
     # 合成
@@ -164,5 +169,29 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
 
 
 def cropmix(input: Path, output: Path, num_cropmix: int):
-    pass
+    # ディレクトリとファイル名の設定
+    train_set = 'train'
+    data_names = [os.path.basename(i) for i in os.listdir(input/'images'/train_set)]
+
+    n = 0   # 成功回数
+    c = 0   # 総試行回数
+
+    while n < num_cropmix:
+        c += 1
+
+        # エラーが多すぎる場合は停止
+        if c >= 3*num_cropmix:
+            print('\ncropmixの試行がnum_cropmixの3倍を超過')
+            return
+
+        # 使用する画像の選定
+        src = random.choice(data_names)
+        target = random.choice(data_names)
+
+        # 合成の実行    
+        try:
+            cropmix_image(input, output, src, target)
+            n += 1
+        except IncorrectLabelData:
+            pass
 
