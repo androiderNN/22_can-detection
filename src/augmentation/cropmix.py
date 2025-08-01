@@ -15,7 +15,7 @@ def coor_yolo_to_abs(shp: list, coor_yolo: list[float]):
 
     # 絶対値に変換
     center_x = img_width * coor_yolo[0]
-    center_y = img_width * coor_yolo[1]
+    center_y = img_height * coor_yolo[1]
 
     left = center_x - (obj_width/2)
     right = center_x + (obj_width/2)
@@ -41,8 +41,8 @@ def coor_abs_to_yolo(shp: list, coor_abs: list[float]):
     center_y = (up + down) / (2 * img_height)
 
     # 幅と高さの相対化
-    obj_width = (right - left) / (2 * img_width)
-    obj_height = (up - down) / (2 * img_height)
+    obj_width = (right - left) / img_width
+    obj_height = (down - up) / img_height
 
     coor_yolo = [center_x, center_y, obj_width, obj_height]
     coor_yolo = [round(i, 6) for i in coor_yolo]
