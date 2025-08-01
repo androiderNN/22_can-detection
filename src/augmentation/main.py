@@ -60,7 +60,7 @@ def main():
         cropmix(
             input=input,
             output=output,
-            num_images=args['num_cropmix']
+            num_cropmix=args['num_cropmix']
         )
 
 

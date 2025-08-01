@@ -116,16 +116,16 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     img_dir = input/'images'/train_set
     label_path = input/'labels'/train_set
 
+    # 画像読み込み
+    src_img = Image.open(img_dir/f'{src}.jpg')
+    target_img = Image.open(img_dir/f'{target}.jpg')
+
     # ラベル読み込みとターゲットのラベル数チェック
     src_label = load_label(src_img.size, label_path/f'{src}.txt')
     target_label = load_label(target_img.size, label_path/f'{target}.txt')
 
     if len(target_label) == 5:
         raise IncorrectLabelData
-
-    # 画像読み込み
-    src_img = Image.open(img_dir/f'{src}.jpg')
-    target_img = Image.open(img_dir/f'{target}.jpg')
 
 
     # 対象のオブジェクトの選定
@@ -171,7 +171,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
 def cropmix(input: Path, output: Path, num_cropmix: int):
     # ディレクトリとファイル名の設定
     train_set = 'train'
-    data_names = [os.path.basename(i) for i in os.listdir(input/'images'/train_set)]
+    data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 
     n = 0   # 成功回数
     c = 0   # 総試行回数
