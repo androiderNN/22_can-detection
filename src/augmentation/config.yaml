@@ -1,2 +1,6 @@
+# パス設定
 input: '../../dataset/dataset_ultralytics_random'
-output: '../../dataset/yolo_random_flipped'
+output: '../../dataset/test'
+
+# augmentationを適用しない画像も使用するか
+use_unaugmented_images: True
