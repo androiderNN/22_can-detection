@@ -106,16 +106,21 @@ def check_overlap_edge(src_obj: label, tgt_obj: label, coor: list[float]):
 def cropmix_image(input: Path, output: Path, src: str, target: str):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
-    # 画像とラベルの読み込み
+    # パス設定
     train_set = 'train'
     img_dir = input/'images'/train_set
     label_path = input/'labels'/train_set
 
-    src_img = Image.open(img_dir/f'{src}.jpg')
-    target_img = Image.open(img_dir/f'{target}.jpg')
-
+    # ラベル読み込みとターゲットのラベル数チェック
     src_label = load_label(src_img.size, label_path/f'{src}.txt')
     target_label = load_label(target_img.size, label_path/f'{target}.txt')
+
+    if len(target_label) == 5:
+        return False
+
+    # 画像読み込み
+    src_img = Image.open(img_dir/f'{src}.jpg')
+    target_img = Image.open(img_dir/f'{target}.jpg')
 
 
     # 対象のオブジェクトの選定
