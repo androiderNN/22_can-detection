@@ -65,10 +65,13 @@ def main():
             num_cropmix=args['num_cropmix']
         )
 
+        print('cropmix finished')
+
 
     # flip
     if args['flip']:
         flip(output)
+        print('flip finished')
 
 
     print('dataset saved.')
