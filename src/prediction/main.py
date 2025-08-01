@@ -38,23 +38,45 @@ def get_image_names(dataset_path: Path) -> list:
     pass
 
 
-def predict_and_save(model: YOLO, img: Path, name: str =None) -> None:
+def predict_and_save(model: YOLO, img: Path, save_dir: Path) -> None:
     '''
     予測と結果の保存をおこなう'''
+    img_name = img.stem
+
     # 予測
-    _ = model(
+    result = model(
         source=img,
         max_det=5,
-        save=True,
-        save_txt=True,
-        save_conf=True,
-        name=name
+    )
+
+    # 結果の保存
+    result[0].save(filename=save_dir/'images'/f'{img_name}.jpg')
+
+    result[0].save_txt(
+        save_dir/'labels'/f'{img_name}.txt',
+        save_conf=True
     )
 
 
 def main():
     # 設定の読み込み
     args = load_config()
+
+    # 保存先ディレクトリの作成
+    dirname = args['dir_name']
+
+    if dirname == '' or dirname is None:
+        save_dir = args['trial_path']/'detect'
+    else:
+        save_dir = args['trial_path']/'detect'/dirname
+
+    if os.path.exists(save_dir):
+        raise FileExistsError
+    else:
+        os.makedirs(save_dir)
+        os.mkdir(save_dir/'images')
+        os.mkdir(save_dir/'labels')
+
 
     # モデルのロード
     model = load_model(args['trial_path'])
@@ -64,7 +86,9 @@ def main():
 
     for img_name in img_names:
         img_path = args['dataset_path']/img_name
-        predict_and_save(model, img_path, name=args['dir_name'])
+        predict_and_save(model, img_path, save_dir)
+
+    print('prediction finished.')
 
 
 if __name__ == '__main__':
