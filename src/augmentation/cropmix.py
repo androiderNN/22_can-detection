@@ -53,21 +53,29 @@ class label:
     '''
     オブジェクト1つ分のアノテーションを表すカスタムクラス'''
     shape: tuple
-    category: int
+    class_id: int
     coor_yolo: list[float]
     coor_abs: list[float]
 
-    def __init__(self, shape, category, coodinate_relative):
+    def __init__(self, shape, class_id, coor_yolo):
         self.shape = shape
-        self.category = category
-        self.coor_yolo = coodinate_relative
+        self.class_id = class_id
+        self.coor_yolo = coor_yolo
 
-        self.coor_abs = coor_yolo_to_abs(shape, coodinate_relative)
+        self.coor_abs = coor_yolo_to_abs(shape, coor_yolo)
 
 
-def load_label(label_path: Path) -> list[label]:
+def load_label(img_shape: tuple, label_path: Path) -> list[label]:
     '''
     指定されたラベルをロードして返す'''
+    with open(label_path, 'r') as f:
+        labels = f.readlines()
+
+    labels = [l.replace('\n', '').split() for l in labels]
+
+    # labelに変換
+    labels = [label(img_shape, int(l[0]), [float(i) for i in l[1:]]) for l in labels]
+    return labels
 
 
 def calc_iou():
