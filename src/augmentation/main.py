@@ -6,19 +6,17 @@ import shutil
 from flip import save_flipped_dataset
 
 
-def load_paths(yaml_path ='path.yaml'):
+def load_config(yaml_path ='config.yaml'):
     with open(yaml_path, 'r') as f:
         args = yaml.safe_load(f)
 
-    input = Path(args['input'])
-    output = Path(args['output'])
-
-    return input, output
+    return args
 
 
 def main():
     # パスの設定
-    input, output = load_paths()
+    args = load_config()
+    input, output = args['input'], args['output']
 
     if not os.path.exists(input):
         raise FileNotFoundError(f'{input} not found')
