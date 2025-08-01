@@ -1,3 +1,5 @@
+from pathlib import Path
+
 
 class IncorrectLabelData(Exception):
     '''
@@ -75,4 +77,17 @@ class Label:
         l = [str(i) for i in l]
         l = ' '.join(l) + '\n'
         return l
+
+
+def load_label(img_shape: tuple, label_path: Path) -> list[Label]:
+    '''
+    指定されたラベルをロードして返す'''
+    with open(label_path, 'r') as f:
+        labels = f.readlines()
+
+    labels = [l.replace('\n', '').split() for l in labels]
+
+    # labelに変換
+    labels = [Label(img_shape, int(l[0]), [float(i) for i in l[1:]]) for l in labels]
+    return labels
 

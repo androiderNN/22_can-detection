@@ -3,20 +3,7 @@ import os
 from pathlib import Path
 from PIL import Image
 
-from utils import IncorrectLabelData, Label, coor_abs_to_yolo
-
-
-def load_label(img_shape: tuple, label_path: Path) -> list[Label]:
-    '''
-    指定されたラベルをロードして返す'''
-    with open(label_path, 'r') as f:
-        labels = f.readlines()
-
-    labels = [l.replace('\n', '').split() for l in labels]
-
-    # labelに変換
-    labels = [Label(img_shape, int(l[0]), [float(i) for i in l[1:]]) for l in labels]
-    return labels
+from utils import IncorrectLabelData, Label, coor_abs_to_yolo, load_label
 
 
 def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
