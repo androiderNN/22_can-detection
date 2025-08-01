@@ -3,12 +3,69 @@ from pathlib import Path
 from PIL import Image
 
 
-def calc_objarea(shp: list, annot: str):
+def coor_yolo_to_abs(shp: list, coor_yolo: list[float]):
     '''
-    画像のサイズからアノテーションで指定されたオブジェクト領域を算出する'''
+    YOLOの相対座標を絶対座標に変換する'''
+    img_width, img_height = shp
+
+    # オブジェクトサイズの計算
+    obj_width = img_width * coor_yolo[2]
+    obj_height = img_height * coor_yolo[3]
+
+    # 絶対値に変換
+    center_x = img_width * coor_yolo[0]
+    center_y = img_width * coor_yolo[1]
+
+    left = center_x - (obj_width/2)
+    right = center_x + (obj_width/2)
+    up = center_y - (obj_height/2)
+    down = center_y + (obj_height/2)
+
+    # 絶対座標の計算
+    coor_abs = [left, up, right, down]
+    coor_abs = [round(i) for i in coor_abs]
+
+    return coor_abs
 
 
-def load_label(label_path: Path):
+def coor_abs_to_yolo(shp: list, coor_abs: list[float]):
+    '''
+    絶対座標をYOLO形式に変換する'''
+    img_width, img_height = shp
+
+    left, up, right, down = coor_abs
+
+    # 中心点の計算
+    center_x = (left + right) / (2 * img_width)
+    center_y = (up + down) / (2 * img_height)
+
+    # 幅と高さの相対化
+    obj_width = (right - left) / (2 * img_width)
+    obj_height = (up - down) / (2 * img_height)
+
+    coor_yolo = [center_x, center_y, obj_width, obj_height]
+    coor_yolo = [round(i, 6) for i in coor_yolo]
+
+    return coor_yolo
+
+
+class label:
+    '''
+    オブジェクト1つ分のアノテーションを表すカスタムクラス'''
+    shape: tuple
+    category: int
+    coor_yolo: list[float]
+    coor_abs: list[float]
+
+    def __init__(self, shape, category, coodinate_relative):
+        self.shape = shape
+        self.category = category
+        self.coor_yolo = coodinate_relative
+
+        self.coor_abs = coor_yolo_to_abs(shape, coodinate_relative)
+
+
+def load_label(label_path: Path) -> list[label]:
     '''
     指定されたラベルをロードして返す'''
 
