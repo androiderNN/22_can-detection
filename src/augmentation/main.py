@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import shutil
 
+from cropmix import cropmix
 from flip import save_flipped_dataset
 
 
@@ -53,8 +54,16 @@ def main():
     with open(output/'data.yaml', 'w') as f:
         yaml.safe_dump(config, f)
 
-    # 反転
-    save_flipped_dataset(output)
+
+    # cropmix
+    if args['cropmix']:
+        cropmix(args['num_cropmix'])
+
+
+    # flip
+    if args['flip']:
+        save_flipped_dataset(output)
+
 
     print('dataset saved.')
 

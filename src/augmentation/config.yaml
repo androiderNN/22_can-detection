@@ -4,3 +4,10 @@ output: '../../dataset/test'
 
 # augmentationを適用しない画像も使用するか
 use_unaugmented_images: True
+
+# cropmixの設定
+cropmix: True
+num_cropmix: 1000
+
+# flipの設定
+flip: True
