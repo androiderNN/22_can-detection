@@ -84,6 +84,19 @@ def load_label(img_shape: tuple, label_path: Path) -> list[label]:
     return labels
 
 
+def check_overlap_edge(src_obj: label, tgt_obj: label, coor: list[float]):
+    '''
+    貼り付けによってオブジェクトの辺が隠れるかを判定する
+    隠れる場合はlabelを修正する必要があるため'''
+    pst_coor = coor + [coor[i] + src_obj.size[i] for i in range(2)]
+
+    # 辺の向きごとに隠れているか判定
+    horizontal = pst_coor[0] < tgt_obj.coor_abs[0] and tgt_obj.coor_abs[2] < pst_coor[2]
+    vertical = pst_coor[1] < tgt_obj.coor_abs[1] and tgt_obj.coor_abs[3] < pst_coor[3]
+
+    return horizontal or vertical
+
+
 def cropmix_image(input: Path, output: Path, src: str, target: str):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
@@ -110,6 +123,11 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
 
     x = min(target_img.size[0] - src_obj.size[0] - 1, max(0, x))
     y = min(target_img.size[1] - src_obj.size[1] - 1, max(0, y))
+
+    # 貼り付けによって辺が隠れないか判定
+    # 隠れる場合は離脱
+    if check_overlap_edge(src_obj, target_obj, [x, y]):
+        return False
 
 
     # 合成
