@@ -178,7 +178,7 @@ def cropmix(input: Path, output: Path, num_cropmix: int, make_val: bool =False):
         print(f'start generating {train_set} cropmix')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 
-        n_crpmx = num_cropmix//10 if make_val else num_cropmix
+        n_crpmx = num_cropmix if train_set == 'train' else num_cropmix//10
 
         n = 0   # 成功回数
         c = 0   # 総試行回数
