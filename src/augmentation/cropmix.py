@@ -117,8 +117,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str):
     target_img.paste(cropped_img, (x, y))
 
     # 保存
-    # target_img.save(output/'images'/train_set/f'{target}_{src}.jpg')
-    target_img.save(output/f'{target}_{src}.jpg')
+    target_img.save(output/'images'/train_set/f'{target}_cropmix_{src}.jpg')
 
 
 def cropmix(input: Path, output: Path, num_cropmix: int):
