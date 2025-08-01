@@ -1,4 +1,5 @@
 import os
+import random
 from pathlib import Path
 from PIL import Image
 
@@ -54,6 +55,7 @@ class label:
     オブジェクト1つ分のアノテーションを表すカスタムクラス'''
     shape: tuple
     class_id: int
+    size: tuple
     coor_yolo: list[float]
     coor_abs: list[float]
 
@@ -62,6 +64,10 @@ class label:
         self.class_id = class_id
         self.coor_yolo = coor_yolo
 
+        # サイズの算出
+        self.size = (int(shape[0] * coor_yolo[2]), int(shape[1] * coor_yolo[3]))
+
+        # 座標の変換
         self.coor_abs = coor_yolo_to_abs(shape, coor_yolo)
 
 
@@ -78,13 +84,41 @@ def load_label(img_shape: tuple, label_path: Path) -> list[label]:
     return labels
 
 
-def calc_iou():
-    '''
-    渡された座標からIoUを計算する'''
-
-def cropmix_image():
+def cropmix_image(input: Path, output: Path, src: str, target: str):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
+    # 画像とラベルの読み込み
+    train_set = 'train'
+    img_dir = input/'images'/train_set
+    label_path = input/'labels'/train_set
+
+    src_img = Image.open(img_dir/f'{src}.jpg')
+    target_img = Image.open(img_dir/f'{target}.jpg')
+
+    src_label = load_label(src_img.size, label_path/f'{src}.txt')
+    target_label = load_label(target_img.size, label_path/f'{target}.txt')
+
+
+    # 対象のオブジェクトの選定
+    src_obj = random.choice(src_label)
+    target_obj = random.choice(target_label)
+
+
+    # 貼り付け先の座標の決定
+    x = random.randint(src_obj.coor_abs[0] - target_obj.shape[0], src_obj.coor_abs[2])
+    y = random.randint(src_obj.coor_abs[1] - target_obj.shape[1], src_obj.coor_abs[3])
+
+    x = min(target_img.size[0] - src_obj.size[0] - 1, max(0, x))
+    y = min(target_img.size[1] - src_obj.size[1] - 1, max(0, y))
+
+
+    # 合成
+    cropped_img = src_img.crop(box=src_obj.coor_abs)
+    target_img.paste(cropped_img, (x, y))
+
+    # 保存
+    # target_img.save(output/'images'/train_set/f'{target}_{src}.jpg')
+    target_img.save(output/f'{target}_{src}.jpg')
 
 
 def cropmix(input: Path, output: Path, num_cropmix: int):
