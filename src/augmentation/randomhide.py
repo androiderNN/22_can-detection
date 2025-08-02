@@ -145,5 +145,25 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         f.writelines(labels)
 
 
-def randomhide():
-    pass
+def randomhide(input: Path, output: Path, num_randomhide: int, make_val: bool =True):
+    # ディレクトリとファイル名の設定
+    if make_val:
+        sets = ['train', 'val']
+    else:
+        sets = ['train']
+
+    for train_set in sets:
+        print(f'\nstart generating {train_set} randomhide')
+        data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
+
+        n_rndhide = num_randomhide if train_set == 'train' else num_randomhide//10
+
+        for _ in range(n_rndhide):
+            # 使用する画像の選定
+            src = random.choice(data_names)
+
+            # 合成の実行
+            randomhide_image(input, output, n_rndhide, train_set=train_set)
+
+        print(f'finished generating {train_set} randomhide')
+
