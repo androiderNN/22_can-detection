@@ -99,7 +99,7 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
             # 右端の確定
             max_paste_right = int(target_left + min(target_obj.size[0]*0.6, mask_img_width))
-            paste_right = random.randint(target_left + 10, max_paste_right)
+            paste_right = random.randint(target_left, max_paste_right)
 
             # 左端の確定
             min_paste_left = max(left_obj, paste_right - mask_img_width)
@@ -113,7 +113,7 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
             # 左端の確定
             min_paste_left = int(target_right - min(target_obj.size[0]*0.6, mask_img_width))
-            paste_left = random.randint(min_paste_left, target_right - 10)
+            paste_left = random.randint(min_paste_left, target_right)
 
             # 右端の確定
             max_paste_right = min(right_obj, paste_left + mask_img_width)
