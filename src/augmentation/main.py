@@ -39,8 +39,10 @@ def main():
         os.makedirs(output/'labels/train')
 
         # バリデーションデータのコピー
-        shutil.copytree(input/'images/val', output/'images/val')
-        shutil.copytree(input/'labels/val', output/'labels/val')
+        # shutil.copytree(input/'images/val', output/'images/val')
+        # shutil.copytree(input/'labels/val', output/'labels/val')
+        os.makedirs(output/'images/val')
+        os.makedirs(output/'labels/val')
 
         shutil.copy(
             src=input/'data.yaml',
