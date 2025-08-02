@@ -134,14 +134,12 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
 
     # 保存
-    # img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
-    img.save(output/f'images/{name}_randomhide.jpg')
+    img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
 
     labels.extend(created_labels)
     labels = [l.make_writable_format() for l in labels]
 
-    # with open(output/'labels'/train_set/f'{name}_randomhide.txt', 'w') as f:
-    with open(output/f'labels/{name}_randomhide.txt', 'w') as f:
+    with open(output/'labels'/train_set/f'{name}_randomhide.txt', 'w') as f:
         f.writelines(labels)
 
 
