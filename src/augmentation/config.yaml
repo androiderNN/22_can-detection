@@ -1,13 +1,18 @@
 # パス設定
 input: '../../dataset/dataset_ultralytics_random'
-output: '../../dataset/test'
+output: '../../dataset/randomhide_cropmix'
 
 # augmentationを適用しない画像も使用するか
-use_unaugmented_images: True
+use_unaugmented_images: False
+
+# randomhideの設定
+randomhide: True
+num_randomhide: 5000
 
 # cropmixの設定
 cropmix: True
-num_cropmix: 1000
+num_cropmix: 5000
+make_val: True
 
 # flipの設定
-flip: True
+flip: False

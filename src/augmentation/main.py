@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import shutil
 
+from randomhide import randomhide
 from cropmix import cropmix
 from flip import flip
 
@@ -55,6 +56,17 @@ def main():
 
     with open(output/'data.yaml', 'w') as f:
         yaml.safe_dump(config, f)
+
+
+    # randomhide
+    if args['randomhide']:
+        randomhide(
+            input=input,
+            output=output,
+            num_randomhide=args['num_randomhide'],
+            make_val=args['make_val']
+
+        )
 
 
     # cropmix
