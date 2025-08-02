@@ -1,6 +1,6 @@
 # パス設定
 input: '../../dataset/dataset_ultralytics_random'
-output: '../../dataset/randomhide_cropmix'
+output: '../../dataset/randomhide_cropmix_10000'
 
 # augmentationを適用しない画像も使用するか
 use_unaugmented_images: False

@@ -154,10 +154,15 @@ def randomhide(input: Path, output: Path, num_randomhide: int):
 
         for _ in range(n_rndhide):
             # 使用する画像の選定
-            src = random.choice(data_names)
+            name = random.choice(data_names)
 
             # 合成の実行
-            randomhide_image(input, output, n_rndhide, train_set=train_set)
+            randomhide_image(
+                input=input,
+                output=output,
+                name=name,
+                train_set=train_set
+            )
 
         print(f'finished generating {train_set} randomhide')
 
