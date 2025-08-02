@@ -143,22 +143,24 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         f.writelines(labels)
 
 
-def randomhide(input: Path, output: Path, num_randomhide: int):
+def randomhide(input: Path, output: Path, num_randomhide: int, n_rndhide_obj: int =2):
     for train_set in ['train', 'val']:
         print(f'\nstart generating {train_set} randomhide')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
+        random.shuffle(data_names)
 
         n_rndhide = num_randomhide if train_set == 'train' else num_randomhide//10
 
-        for _ in range(n_rndhide):
+        for i in range(n_rndhide):
             # 使用する画像の選定
-            name = random.choice(data_names)
+            name = data_names[i%len(data_names)]
 
             # 合成の実行
             randomhide_image(
                 input=input,
                 output=output,
                 name=name,
+                num_hide=n_rndhide_obj,
                 train_set=train_set
             )
 

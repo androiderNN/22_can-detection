@@ -64,7 +64,7 @@ def main():
             input=input,
             output=output,
             num_randomhide=args['num_randomhide'],
-
+            n_rndhide_obj=args['n_rndhide_obj']
         )
 
 

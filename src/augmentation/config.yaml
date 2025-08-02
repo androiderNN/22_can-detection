@@ -8,6 +8,7 @@ use_unaugmented_images: False
 # randomhideの設定
 randomhide: True
 num_randomhide: 5000
+n_rndhide_obj: 1
 
 # cropmixの設定
 cropmix: True
