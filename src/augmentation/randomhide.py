@@ -76,9 +76,8 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
     crop_right = get_next_object_x(right, img.size[0], labels, 'right')
 
     mask = [right, 0, crop_right, img.size[1]]
-    print(img.size[0])
-    print(mask)
     mask_img = img.crop(mask)
+    mask_img_width = crop_right - right
 
 
     # num_hideと物体数を比較して少ない方に合わせて塗りつぶしを行う
@@ -98,8 +97,13 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
             # 左側を隠す場合
             left_obj = get_next_object_x(target_left, img.size[0], labels, 'left')
 
-            paste_left = random.randint(left_obj, target_left)
-            paste_right = random.randint(target_left + 10, int(target_left + target_obj.size[0]*0.6))
+            # 右端の確定
+            max_paste_right = int(target_left + min(target_obj.size[0]*0.6, mask_img_width))
+            paste_right = random.randint(target_left + 10, max_paste_right)
+
+            # 左端の確定
+            min_paste_left = max(left_obj, paste_right - mask_img_width)
+            paste_left = random.randint(min_paste_left, target_left)
 
             # ラベル作成
             coor_yolo = coor_abs_to_yolo(img.size, [paste_right] + target_obj.coor_abs[1:])
@@ -107,14 +111,22 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
             # 右側を隠す場合
             right_obj = get_next_object_x(target_right, img.size[0], labels, 'right')
 
-            paste_right = random.randint(target_right, right_obj)
-            paste_left = random.randint(int(target_right - target_obj.size[0]*0.6), target_right - 10)
+            # 左端の確定
+            min_paste_left = int(target_right - min(target_obj.size[0]*0.6, mask_img_width))
+            paste_left = random.randint(min_paste_left, target_right - 10)
+
+            # 右端の確定
+            max_paste_right = min(right_obj, paste_left + mask_img_width)
+            paste_right = random.randint(target_right, max_paste_right)
 
             # ラベル作成
             coor_yolo = coor_abs_to_yolo(img.size, target_obj.coor_abs[:2] + [paste_left] + [target_obj.coor_abs[3]])
 
         # 貼り付け
-        img.paste(mask_img, [paste_left, 0, paste_right, img.size[1]])
+        img.paste(
+            im=mask_img.crop([0, 0, paste_right - paste_left, img.size[1]]),
+            box=[paste_left, 0, paste_right, img.size[1]]
+        )
 
 
         # ラベル追加
@@ -122,12 +134,14 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
 
     # 保存
-    img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
+    # img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
+    img.save(output/f'images/{name}_randomhide.jpg')
 
     labels.extend(created_labels)
     labels = [l.make_writable_format() for l in labels]
 
-    with open(output/'labels'/train_set/f'{name}_randomhide.txt', 'w') as f:
+    # with open(output/'labels'/train_set/f'{name}_randomhide.txt', 'w') as f:
+    with open(output/f'labels/{name}_randomhide.txt', 'w') as f:
         f.writelines(labels)
 
 
