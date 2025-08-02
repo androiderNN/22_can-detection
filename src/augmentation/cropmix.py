@@ -78,14 +78,8 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
         f.writelines(target_label)
 
 
-def cropmix(input: Path, output: Path, num_cropmix: int, make_val: bool =False):
-    # ディレクトリとファイル名の設定
-    if make_val:
-        sets = ['train', 'val']
-    else:
-        sets = ['train']
-
-    for train_set in sets:
+def cropmix(input: Path, output: Path, num_cropmix: int):
+    for train_set in ['train', 'val']:
         print(f'start generating {train_set} cropmix')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 

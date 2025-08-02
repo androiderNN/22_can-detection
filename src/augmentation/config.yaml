@@ -12,7 +12,6 @@ num_randomhide: 5000
 # cropmixの設定
 cropmix: True
 num_cropmix: 5000
-make_val: True
 
 # flipの設定
 flip: False

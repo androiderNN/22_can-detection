@@ -145,14 +145,8 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         f.writelines(labels)
 
 
-def randomhide(input: Path, output: Path, num_randomhide: int, make_val: bool =True):
-    # ディレクトリとファイル名の設定
-    if make_val:
-        sets = ['train', 'val']
-    else:
-        sets = ['train']
-
-    for train_set in sets:
+def randomhide(input: Path, output: Path, num_randomhide: int):
+    for train_set in ['train', 'val']:
         print(f'\nstart generating {train_set} randomhide')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 

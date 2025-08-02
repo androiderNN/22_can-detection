@@ -64,7 +64,6 @@ def main():
             input=input,
             output=output,
             num_randomhide=args['num_randomhide'],
-            make_val=args['make_val']
 
         )
 
@@ -75,7 +74,6 @@ def main():
             input=input,
             output=output,
             num_cropmix=args['num_cropmix'],
-            make_val = args['make_val']
         )
 
         print('cropmix finished')
