@@ -80,7 +80,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
 
 def cropmix(input: Path, output: Path, num_cropmix: int):
     for train_set in ['train', 'val']:
-        print(f'start generating {train_set} cropmix')
+        print(f'\nstart generating {train_set} cropmix')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
 
         n_crpmx = num_cropmix if train_set == 'train' else num_cropmix//10

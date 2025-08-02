@@ -85,7 +85,7 @@ def main():
         print('flip finished')
 
 
-    print('dataset saved.')
+    print('\ndataset saved.')
 
 
 if __name__ == '__main__':
