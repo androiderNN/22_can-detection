@@ -76,6 +76,7 @@ def main():
             input=input,
             output=output,
             num_cropmix=args['num_cropmix'],
+            n_crpmx_obj=args['n_crpmx_obj']
         )
 
         print('cropmix finished')

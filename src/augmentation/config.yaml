@@ -13,6 +13,7 @@ n_rndhide_obj: 1
 # cropmixの設定
 cropmix: True
 num_cropmix: 5000
+n_crpmx_obj: 1
 
 # flipの設定
 flip: False

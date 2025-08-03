@@ -53,7 +53,7 @@ def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label
     return target_img, mixed_label
 
 
-def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: str, n_cutmix: int =1):
+def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: str, n_cropmix: int =1):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
     # パス設定
@@ -74,7 +74,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
 
     mixed_label = list()
 
-    for _ in range(min(n_cutmix, 5 - len(target_label))):
+    for _ in range(min(n_cropmix, 5 - len(target_label))):
         target_img, mx_label = mix_one_obj(src_img, target_img, src_label, target_label)
         mixed_label.append(mx_label)
 
@@ -91,7 +91,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
         f.writelines(target_label)
 
 
-def cropmix(input: Path, output: Path, num_cropmix: int):
+def cropmix(input: Path, output: Path, num_cropmix: int, n_crpmx_obj: int =1):
     for train_set in ['train', 'val']:
         print(f'\nstart generating {train_set} cropmix')
         data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
@@ -115,7 +115,7 @@ def cropmix(input: Path, output: Path, num_cropmix: int):
 
             # 合成の実行
             try:
-                cropmix_image(input, output, src, target, train_set)
+                cropmix_image(input, output, src, target, train_set, n_crpmx_obj)
                 n += 1
             except InvalidLabelData:
                 pass
