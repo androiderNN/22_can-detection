@@ -37,7 +37,7 @@ def get_next_object(x: int, img_width: int, labels: list[Label], direction: str)
         return obj
 
     else:
-        ValueError
+        raise ValueError
 
 
 def get_next_object_x(x: int, img_width: int, labels: list[Label], direction: str):
