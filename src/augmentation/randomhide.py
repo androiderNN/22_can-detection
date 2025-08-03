@@ -94,7 +94,7 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         target_right = target_obj.coor_abs[2]
 
 
-        # 座標決定
+        # 左右の座標決定
         if random.choice(['l', 'r']) == 'l':
             # 左側を隠す場合
             left_obj = get_next_object_x(target_left, img.size[0], labels, 'left')
@@ -120,10 +120,30 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
             paste_right = random.randint(target_right, max_paste_right)
 
 
+        # 上下の座標決定
+        inner_height = lambda : random.randint(target_obj.coor_abs[1], target_obj.coor_abs[3])
+        random_height = lambda : random.randint(0, img.size[1])
+
+        rnd = random.random()
+
+        if rnd < 0.3:
+            # マスクの上下端が物体に収まる
+            paste_ud = [inner_height(), inner_height()]
+        elif 0.3 <= mask < 0.8:
+            # マスクの上下のうちいずれかは必ず物体に収まる
+            paste_ud = [inner_height(), random_height()]
+        else:
+            # マスクの上下端は任意の座標をとる
+            paste_ud = [random_height(), random_height()]
+
+        paste_up = min(paste_ud)
+        paste_down = max(paste_ud)
+
+
         # 貼り付け
         img.paste(
-            im=mask_img.crop([0, 0, paste_right - paste_left, img.size[1]]),
-            box=[paste_left, 0, paste_right, img.size[1]]
+            im=mask_img.crop([paste_up, paste_down, paste_right - paste_left, img.size[1]]),
+            box=[paste_left, paste_up, paste_right, paste_down]
         )
 
 
