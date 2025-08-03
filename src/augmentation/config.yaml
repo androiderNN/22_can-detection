@@ -18,6 +18,3 @@ n_crpmx_obj: 1
 
 # dropoutの設定
 dropout: True
-
-# flipの設定
-flip: False

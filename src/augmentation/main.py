@@ -7,7 +7,6 @@ import random
 from randomhide import randomhide
 from cropmix import cropmix
 from dropout import dropout
-from flip import flip
 
 
 def load_config(yaml_path ='config.yaml'):
@@ -113,12 +112,6 @@ def main():
     if args['dropout']:
         dropout(output)
         print('\ndropout finished')
-
-
-    # flip
-    if args['flip']:
-        flip(output)
-        print('flip finished')
 
 
     print('\ndataset saved.')
