@@ -122,18 +122,18 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
         # 上下の座標決定
         inner_height = lambda : random.randint(target_obj.coor_abs[1], target_obj.coor_abs[3])
-        random_height = lambda : random.randint(0, img.size[1])
+        random_height = lambda : random.choice([random.randint(0, target_obj.coor_abs[1]), random.randint(target_obj.coor_abs[3], img.size[1])])
 
         rnd = random.random()
 
-        if rnd < 0.3:
+        if rnd < 0.4:
             # マスクの上下端が物体に収まる
             paste_ud = [inner_height(), inner_height()]
-        elif 0.3 <= rnd < 0.8:
-            # マスクの上下のうちいずれかは必ず物体に収まる
+        elif rnd < 0.95:
+            # マスクの上下のうちいずれかのみ物体に収まる
             paste_ud = [inner_height(), random_height()]
         else:
-            # マスクの上下端は任意の座標をとる
+            # マスクの上下端は物体外にある
             paste_ud = [random_height(), random_height()]
 
         paste_up = min(paste_ud)
