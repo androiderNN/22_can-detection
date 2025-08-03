@@ -50,6 +50,12 @@ def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label
     mixed_label = [str(i) for i in mixed_label]
     mixed_label = ' '.join(mixed_label) + '\n'
 
+
+    # 貼り付け先のオブジェクトを選択肢から外す
+    target_label.remove(target_obj)
+    mixed_label = [mixed_label, target_obj.make_writable_format()]
+
+
     return target_img, mixed_label
 
 
@@ -75,9 +81,9 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
     # n_cropmixまたは制約上限回数合成を行う
     mixed_label = list()
 
-    for _ in range(min(n_cropmix, 5 - len(target_label)), len(target_label)):
+    for _ in range(min(n_cropmix, 5 - len(target_label), len(target_label))):
         target_img, mx_label = mix_one_obj(src_img, target_img, src_label, target_label)
-        mixed_label.append(mx_label)
+        mixed_label.extend(mx_label)
 
 
     # ラベル作成
