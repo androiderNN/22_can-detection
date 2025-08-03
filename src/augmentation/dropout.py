@@ -13,8 +13,8 @@ def dropout_image(img_path: Path):
     # Dropout適用
     img = albu.CoarseDropout(
         num_holes_range=[20, 30],
-        hole_height_range=(0.02, 0.1),
-        hole_width_range=(0.02, 0.1),
+        hole_height_range=(0.05, 0.1),
+        hole_width_range=(0.05, 0.1),
         p=1
     )(image=img)['image']
 
