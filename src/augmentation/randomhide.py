@@ -129,7 +129,7 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         if rnd < 0.3:
             # マスクの上下端が物体に収まる
             paste_ud = [inner_height(), inner_height()]
-        elif 0.3 <= mask < 0.8:
+        elif 0.3 <= rnd < 0.8:
             # マスクの上下のうちいずれかは必ず物体に収まる
             paste_ud = [inner_height(), random_height()]
         else:
@@ -142,7 +142,7 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
         # 貼り付け
         img.paste(
-            im=mask_img.crop([paste_up, paste_down, paste_right - paste_left, img.size[1]]),
+            im=mask_img.crop([0, paste_up, paste_right - paste_left, paste_down]),
             box=[paste_left, paste_up, paste_right, paste_down]
         )
 
