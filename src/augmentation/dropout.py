@@ -12,9 +12,11 @@ def dropout_image(img_path: Path):
 
     # Dropout適用
     img = albu.CoarseDropout(
-        num_holes_range=[2, 5],
-    p=0.9
-    )(img)['image']
+        num_holes_range=[20, 30],
+        hole_height_range=(0.02, 0.1),
+        hole_width_range=(0.02, 0.1),
+        p=1
+    )(image=img)['image']
 
     # 保存
     cv2.imwrite(img_path, img)
