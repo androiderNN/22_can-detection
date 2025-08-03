@@ -3,7 +3,8 @@ input: '../../dataset/dataset_ultralytics_random'
 output: '../../dataset/randomhide_cropmix_10000'
 
 # augmentationを適用しない画像も使用するか
-use_unaugmented_images: False
+use_unaugmented: False
+num_unaugmented: 5000
 
 # randomhideの設定
 randomhide: True
