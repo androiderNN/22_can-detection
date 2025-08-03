@@ -1,9 +1,10 @@
 import os
 import random
 from pathlib import Path
+import shutil
 from PIL import Image
 
-from utils import Label, load_label, coor_abs_to_yolo
+from utils import Label, load_label
 
 
 def get_next_object(x: int, img_width: int, labels: list[Label], direction: str):
@@ -64,9 +65,12 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
     img_dir = input/'images'/train_set
     label_dir = input/'labels'/train_set
 
+    img_path = img_dir/f'{name}.jpg'
+    label_path = label_dir/f'{name}.txt'
+
     # 画像とラベルのロード
-    img = Image.open(img_dir/f'{name}.jpg')
-    labels = load_label(img.size, label_dir/f'{name}.txt')
+    img = Image.open(img_path)
+    labels = load_label(img.size, label_path)
 
 
     # 貼り付け用の画像を切り出す
@@ -81,8 +85,6 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
 
     # num_hideと物体数を比較して少ない方に合わせて塗りつぶしを行う
-    created_labels = list()
-
     for _ in range(min(num_hide, len(labels))):
         # 対象のオブジェクトの選定
         target_obj = random.choice(labels)
@@ -105,8 +107,6 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
             min_paste_left = max(left_obj, paste_right - mask_img_width)
             paste_left = random.randint(min_paste_left, target_left)
 
-            # ラベル作成
-            coor_yolo = coor_abs_to_yolo(img.size, [paste_right] + target_obj.coor_abs[1:])
         else:
             # 右側を隠す場合
             right_obj = get_next_object_x(target_right, img.size[0], labels, 'right')
@@ -119,8 +119,6 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
             max_paste_right = min(right_obj, paste_left + mask_img_width)
             paste_right = random.randint(target_right, max_paste_right)
 
-            # ラベル作成
-            coor_yolo = coor_abs_to_yolo(img.size, target_obj.coor_abs[:2] + [paste_left] + [target_obj.coor_abs[3]])
 
         # 貼り付け
         img.paste(
@@ -129,18 +127,9 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
         )
 
 
-        # ラベル追加
-        created_labels.append(Label(img.size, target_obj.class_id, coor_yolo))
-
-
     # 保存
     img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
-
-    labels.extend(created_labels)
-    labels = [l.make_writable_format() for l in labels]
-
-    with open(output/'labels'/train_set/f'{name}_randomhide.txt', 'w') as f:
-        f.writelines(labels)
+    shutil.copy(label_path, output/'labels'/train_set/f'{name}_randomhide.txt')
 
 
 def randomhide(input: Path, output: Path, num_randomhide: int, n_rndhide_obj: int =2):
