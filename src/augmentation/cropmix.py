@@ -1,7 +1,7 @@
 import random
 import os
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFile
 
 from utils import InvalidLabelData, Label, coor_abs_to_yolo, load_label
 
@@ -19,25 +19,9 @@ def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
     return horizontal or vertical
 
 
-def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
+def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label], target_label: list[Label]):
     '''
-    2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
-    # パス設定
-    img_dir = input/'images'/train_set
-    label_path = input/'labels'/train_set
-
-    # 画像読み込み
-    src_img = Image.open(img_dir/f'{src}.jpg')
-    target_img = Image.open(img_dir/f'{target}.jpg')
-
-    # ラベル読み込みとターゲットのラベル数チェック
-    src_label = load_label(src_img.size, label_path/f'{src}.txt')
-    target_label = load_label(target_img.size, label_path/f'{target}.txt')
-
-    if len(target_label) == 5:
-        raise InvalidLabelData
-
-
+    1オブジェクトをコピペする'''
     # 対象のオブジェクトの選定
     src_obj = random.choice(src_label)
     target_obj = random.choice(target_label)
@@ -62,13 +46,42 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set):
 
 
     # ラベル作成
-    target_label = [l.make_writable_format() for l in target_label]
-
     mixed_label = [src_obj.class_id] + coor_abs_to_yolo(src_img.size, [x, y, x + src_obj.size[0], y + src_obj.size[1]])
     mixed_label = [str(i) for i in mixed_label]
     mixed_label = ' '.join(mixed_label) + '\n'
 
-    target_label.append(mixed_label)
+    return target_img, mixed_label
+
+
+def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: str, n_cutmix: int =1):
+    '''
+    2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
+    # パス設定
+    img_dir = input/'images'/train_set
+    label_path = input/'labels'/train_set
+
+    # 画像読み込み
+    src_img = Image.open(img_dir/f'{src}.jpg')
+    target_img = Image.open(img_dir/f'{target}.jpg')
+
+    # ラベル読み込みとターゲットのラベル数チェック
+    src_label = load_label(src_img.size, label_path/f'{src}.txt')
+    target_label = load_label(target_img.size, label_path/f'{target}.txt')
+
+    if len(target_label) == 5:
+        raise InvalidLabelData
+
+
+    mixed_label = list()
+
+    for _ in range(min(n_cutmix, 5 - len(target_label))):
+        target_img, mx_label = mix_one_obj(src_img, target_img, src_label, target_label)
+        mixed_label.append(mx_label)
+
+
+    # ラベル作成
+    target_label = [l.make_writable_format() for l in target_label]
+    target_label.extend(mixed_label)
 
 
     # 保存
