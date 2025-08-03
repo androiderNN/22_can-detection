@@ -72,9 +72,10 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
         raise InvalidLabelData
 
 
+    # n_cropmixまたは制約上限回数合成を行う
     mixed_label = list()
 
-    for _ in range(min(n_cropmix, 5 - len(target_label))):
+    for _ in range(min(n_cropmix, 5 - len(target_label)), len(target_label)):
         target_img, mx_label = mix_one_obj(src_img, target_img, src_label, target_label)
         mixed_label.append(mx_label)
 
