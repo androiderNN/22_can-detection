@@ -1,0 +1,33 @@
+import os
+from pathlib import Path
+import cv2
+import albumentations as albu
+
+
+def dropout_image(img_path: Path):
+    '''
+    albumentationsのCoarseDropoutを適用して上書きする'''
+    # 画像読み込み
+    img = cv2.imread(img_path)
+
+    # Dropout適用
+    img = albu.CoarseDropout(
+        num_holes_range=[2, 5],
+    p=0.9
+    )(img)['image']
+
+    # 保存
+    cv2.imwrite(img_path, img)
+
+
+def dropout(dataset_path: Path):
+    '''
+    dataset_path中のファイルにDropoutを適用する'''
+    for train_set in ['train', 'val']:
+        img_dir = dataset_path/'images'/train_set
+
+        images = [i for i in os.listdir(img_dir) if i[-4:] == '.jpg']
+
+        for image in images:
+            dropout_image(img_dir/image)
+

@@ -6,6 +6,7 @@ import random
 
 from randomhide import randomhide
 from cropmix import cropmix
+from dropout import dropout
 from flip import flip
 
 
@@ -106,6 +107,12 @@ def main():
         )
 
         print('cropmix finished')
+
+
+    # dropout
+    if args['dropout']:
+        dropout(output)
+        print('\ndropout finished')
 
 
     # flip
