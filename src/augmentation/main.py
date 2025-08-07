@@ -4,9 +4,7 @@ import os
 import shutil
 import random
 
-from randomhide import randomhide
-from cropmix import cropmix
-from dropout import dropout
+from augmentations import randomhide, cropmix, dropout
 
 
 def load_config(yaml_path ='config.yaml'):
