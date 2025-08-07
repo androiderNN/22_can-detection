@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from PIL import Image, ImageFile
 
-from .utils import InvalidLabelData, Label, coor_abs_to_yolo, load_label
+from ..utils import InvalidLabelData, Label, coor_abs_to_yolo, load_label
 
 
 def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
