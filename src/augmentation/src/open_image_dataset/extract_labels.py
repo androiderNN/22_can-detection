@@ -48,11 +48,7 @@ def extract_labels(dataset_dir, input_csv_name, output_csv_name):
 
             if id in img_ids:
                 write_lines.append(l)
-                img_ids.remove(id)
 
-                # 画像リストが空になった場合
-                if len(img_ids) == 0:
-                    break
 
     # 書き込み
     with open(dataset_dir/output_csv_name, 'w') as f:
