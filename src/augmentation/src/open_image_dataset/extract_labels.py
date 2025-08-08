@@ -12,7 +12,7 @@ def extract_labels(dataset_dir, input_csv_name, output_csv_name):
 
     for img_dir in img_dirs:
         # img_dir配下の画像のidを取得し追加する
-        img_names = [f[:-4] for f in os.listdir(dataset_dir/img_dir) if f[-4:] == '.jpg']
+        img_names = [f[:-4] for f in os.listdir(dataset_dir/img_dir/'images') if f[-4:] == '.jpg']
         img_ids = img_ids.union(img_names)
 
 
