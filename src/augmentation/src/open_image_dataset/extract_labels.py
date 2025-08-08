@@ -1,5 +1,25 @@
 from pathlib import Path
 import os
+import pandas as pd
+
+
+def split_labels(image_dir: Path, label_dir: Path, label_csv: Path):
+    '''
+    csvファイルを読み込み、画像ごとにラベルを分割する'''
+    # ラベル読みこみ
+    labels_df = pd.read_csv(label_csv)
+
+    # 画像のリストアップ
+    img_ids = [i[:-4] for i in os.listdir(image_dir) if i[-4:] == '.jpg']
+
+    # ラベル保存先ディレクトリ作成
+    if not os.path.exists(label_dir):
+        os.makedirs(label_dir)
+
+    # ラベル分割
+    for img_id in img_ids:
+        label = labels_df.loc[labels_df['ImageID']==img_id, ['LabelName', 'XMin', 'YMin', 'XMax', 'YMax']]
+        label.to_csv(label_dir/f'{img_id}.txt', sep=' ', header=False, index=False)
 
 
 def extract_labels(dataset_dir, input_csv_name, output_csv_name):
@@ -37,6 +57,11 @@ def extract_labels(dataset_dir, input_csv_name, output_csv_name):
     # 書き込み
     with open(dataset_dir/output_csv_name, 'w') as f:
         f.writelines(write_lines)
+
+
+    # 画像ごとに分割
+    for img_dir in img_dirs:
+        split_labels(dataset_dir/img_dir/'images', dataset_dir/img_dir/'labels', dataset_dir/output_csv_name)
 
 
     print('labels extracted')
