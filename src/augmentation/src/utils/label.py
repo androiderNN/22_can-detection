@@ -20,7 +20,7 @@ class Label:
     def __init__(self, shape, class_id, coor_yolo):
         self.shape = shape
         self.class_id = class_id
-        self.coor_yolo = coor_yolo
+        self.coor_yolo = list(coor_yolo)
 
         # サイズの算出
         self.size = (int(shape[0] * coor_yolo[2]), int(shape[1] * coor_yolo[3]))
