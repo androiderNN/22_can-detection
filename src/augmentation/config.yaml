@@ -3,7 +3,7 @@ input_dataset: '../../dataset/dataset_ultralytics_random'
 output_dataset: '../../dataset/randomhide_cropmix_10000'
 background_image_dir: '../../download/dataset_original/background_images'
 positive_object_dir: '../../download/dataset/cropped_objects'
-negative_object_dir: '../../download/dataset_original/cropped_objects'
+negative_object_dir: '../../download/dataset_original/negative_objects'
 
 # augmentationを適用しない画像も使用するか
 use_unaugmented: False
@@ -18,6 +18,8 @@ n_rndhide_obj: 1
 cropmix: True
 num_cropmix: 5000
 max_obj_num: 1
+pos_bg_rate: 0.5
+pos_obj_rate: 0.5
 
 # addobjの設定
 addobj: True

@@ -99,6 +99,8 @@ def main():
             input_dataset_dir=input_dataset,
             output_dataset_dir=output_dataset,
             neg_bg_img_dir=background_image_dir,
+            pos_obj_img_dir=positive_object_dir,
+            neg_obj_img_dir=negative_object_dir,
             num_cropmix=args['num_cropmix'],
             max_obj_num=args['max_obj_num'],
             pos_bg_rate=args['pos_bg_rate'],
