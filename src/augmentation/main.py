@@ -109,12 +109,14 @@ def main():
     # addobj
     if args['addobj']:
         add_obj_on_background(
-            bg_img_dir=args['background_image_dir'],
-            obj_img_dir=args['cropped_object_dir'],
-            dataset_dir=args['output'],
+            bg_img_dir=Path(args['background_image_dir']),
+            obj_img_dir=Path(args['cropped_object_dir']),
+            dataset_dir=output,
             n_addobj=args['num_addobj'],
             n_obj=args['n_addobj_obj']
         )
+
+        print('addobj finished')
 
 
     # dropout

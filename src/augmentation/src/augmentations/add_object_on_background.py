@@ -65,7 +65,7 @@ def add_obj_on_background(bg_img_dir: Path, obj_img_dir: Path, dataset_dir: Path
     for train_set in ['train', 'val']:
         n_add = n_addobj if train_set == 'train' else n_addobj // 10
 
-        for _ in n_add:
+        for _ in range(n_add):
             bg = random.choice(bg_list)
 
 
@@ -78,6 +78,6 @@ def add_obj_on_background(bg_img_dir: Path, obj_img_dir: Path, dataset_dir: Path
             imgname = f'{bg.split('.')[0]}_objadd'
             img.save(dataset_dir/'images'/train_set/f'{imgname}.jpg')
 
-            with open(dataset_dir/'labels'/train_set/f'{imgname}.txt') as f:
+            with open(dataset_dir/'labels'/train_set/f'{imgname}.txt', 'w') as f:
                 f.writelines(labels)
 
