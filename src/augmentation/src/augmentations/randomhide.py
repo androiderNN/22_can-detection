@@ -58,12 +58,12 @@ def get_next_object_x(x: int, img_width: int, labels: list[Label], direction: st
             return img_width
 
 
-def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, train_set: str ='train'):
+def randomhide_image(input_dataset: Path, output_dataset: Path, name: str, num_hide: int =2, train_set: str ='train'):
     '''
     画像1枚の処理を行う'''
     # パス設定
-    img_dir = input/'images'/train_set
-    label_dir = input/'labels'/train_set
+    img_dir = input_dataset/'images'/train_set
+    label_dir = input_dataset/'labels'/train_set
 
     img_path = img_dir/f'{name}.jpg'
     label_path = label_dir/f'{name}.txt'
@@ -150,14 +150,14 @@ def randomhide_image(input: Path, output: Path, name: str, num_hide: int =2, tra
 
 
     # 保存
-    img.save(output/'images'/train_set/f'{name}_randomhide.jpg')
-    shutil.copy(label_path, output/'labels'/train_set/f'{name}_randomhide.txt')
+    img.save(output_dataset/'images'/train_set/f'{name}_randomhide.jpg')
+    shutil.copy(label_path, output_dataset/'labels'/train_set/f'{name}_randomhide.txt')
 
 
-def randomhide(input: Path, output: Path, num_randomhide: int, n_rndhide_obj: int =2):
+def randomhide(input_dataset: Path, output_dataset: Path, num_randomhide: int, n_rndhide_obj: int =2):
     for train_set in ['train', 'val']:
         print(f'\nstart generating {train_set} randomhide')
-        data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
+        data_names = [i[:-4] for i in os.listdir(input_dataset/'images'/train_set)]
         random.shuffle(data_names)
 
         n_rndhide = num_randomhide if train_set == 'train' else num_randomhide//10
@@ -168,8 +168,8 @@ def randomhide(input: Path, output: Path, num_randomhide: int, n_rndhide_obj: in
 
             # 合成の実行
             randomhide_image(
-                input=input,
-                output=output,
+                input_dataset=input_dataset,
+                output_dataset=output_dataset,
                 name=name,
                 num_hide=n_rndhide_obj,
                 train_set=train_set
