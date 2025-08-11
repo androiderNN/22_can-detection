@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from ..utils.label import Label
+from ..utils.coordinate_transform import coor_abs_to_yolo
 
 
 def add_obj_on_bg_image(bg_img_path: Path, obj_dir: Path, obj_list: list, n_obj: int =2):
@@ -42,7 +43,11 @@ def add_obj_on_bg_image(bg_img_path: Path, obj_dir: Path, obj_list: list, n_obj:
         y = random.randint(0, y_max)
 
         # ラベル作成
-        label = Label(bg_img.size, obj_class, (x, y, x + obj_img.size[0], y + obj_img.size[1]))
+        # 初期化時にはyolo形式のラベルを渡さなければならないがとりあえず応急処置
+        coor = (x, y, x + obj_img.size[0], y + obj_img.size[1])
+        label = Label(bg_img.size, obj_class, coor)
+        label.coor_abs = coor
+        label.coor_yolo = coor_abs_to_yolo(bg_img.size, coor)
 
 
         # オブジェクトの重なりが大きい場合はやりなおし
