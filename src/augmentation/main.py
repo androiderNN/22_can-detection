@@ -4,36 +4,33 @@ import os
 import shutil
 import random
 
-from src.augmentations import randomhide, cropmix, dropout, add_obj_on_background
+from src.augmentations import randomhide, cropmix, dropout
 
 
 def load_config(yaml_path ='config.yaml'):
     with open(yaml_path, 'r') as f:
         args = yaml.safe_load(f)
 
-    args['input'] = Path(args['input'])
-    args['output'] = Path(args['output'])
-
     return args
 
 
-def make_tree(input: Path, output: Path, use_unaugmented_images: bool, num_nuaugmented_images: int):
+def make_tree(input_dataset: Path, output_dataset: Path, use_unaugmented_images: bool, num_nuaugmented_images: int):
     '''
     ツリー作成とオーグメンテーション未適用データのコピー、data.yamlの作成を行う'''
     # ディレクトリ作成
-    os.mkdir(output)
+    os.mkdir(output_dataset)
 
-    os.makedirs(output/'images/train')
-    os.makedirs(output/'labels/train')
-    os.makedirs(output/'images/val')
-    os.makedirs(output/'labels/val')
+    os.makedirs(output_dataset/'images/train')
+    os.makedirs(output_dataset/'labels/train')
+    os.makedirs(output_dataset/'images/val')
+    os.makedirs(output_dataset/'labels/val')
 
 
     # 元画像のコピー
     if use_unaugmented_images:
         # augmentationを適用しない画像も使用する場合
         for train_set in ['train', 'val']:
-            files = [f[:-4] for f in os.listdir(input/'images'/train_set) if f[-4:] == '.jpg']
+            files = [f[:-4] for f in os.listdir(input_dataset/'images'/train_set) if f[-4:] == '.jpg']
             random.shuffle(files)
 
 
@@ -49,46 +46,48 @@ def make_tree(input: Path, output: Path, use_unaugmented_images: bool, num_nuaug
             # 画像とラベルのコピー
             for i in range(n_unaug):
                 f = files[i]
-                shutil.copy(input/'images'/train_set/f'{f}.jpg', output/'images'/train_set/f'{f}.jpg')
-                shutil.copy(input/'labels'/train_set/f'{f}.txt', output/'labels'/train_set/f'{f}.txt')
+                shutil.copy(input_dataset/'images'/train_set/f'{f}.jpg', output_dataset/'images'/train_set/f'{f}.jpg')
+                shutil.copy(input_dataset/'labels'/train_set/f'{f}.txt', output_dataset/'labels'/train_set/f'{f}.txt')
 
 
     # data.yamlコピー
     shutil.copy(
-        src=input/'data.yaml',
-        dst=output/'data.yaml'
+        src=input_dataset/'data.yaml',
+        dst=output_dataset/'data.yaml'
     )
 
     # yamlファイル中のパス変更
-    with open(output/'data.yaml', 'r') as f:
+    with open(output_dataset/'data.yaml', 'r') as f:
         config = yaml.safe_load(f)
 
-    config['path'] = str(output)
+    config['path'] = str(output_dataset)
 
-    with open(output/'data.yaml', 'w') as f:
+    with open(output_dataset/'data.yaml', 'w') as f:
         yaml.safe_dump(config, f)
 
 
 def main():
     # 設定のロード
     args = load_config()
-    input, output = args['input'], args['output']
-
+    input_dataset, output_dataset = Path(args['input_dataset']), Path(args['output_dataset'])
+    background_image_dir = Path(args['background_image_dir'])
+    positive_object_dir = Path(args['positive_object_dir'])
+    negative_object_dir = Path(args['negative_object_dir'])
 
     # 出力ディレクトリの存在可否判定
-    if not os.path.exists(input):
-        raise FileNotFoundError(f'{input} not found')
+    if not os.path.exists(input_dataset):
+        raise FileNotFoundError(f'{input_dataset} not found')
 
 
     # ツリーのコピー
-    make_tree(input, output, args['use_unaugmented'], args['num_unaugmented'])
+    make_tree(input_dataset, output_dataset, args['use_unaugmented'], args['num_unaugmented'])
 
 
     # randomhide
     if args['randomhide']:
         randomhide(
-            input=input,
-            output=output,
+            input_dataset=input_dataset,
+            output_dataset=output_dataset,
             num_randomhide=args['num_randomhide'],
             n_rndhide_obj=args['n_rndhide_obj']
         )
@@ -97,31 +96,34 @@ def main():
     # cropmix
     if args['cropmix']:
         cropmix(
-            input=input,
-            output=output,
+            input_dataset_dir=input_dataset,
+            output_dataset_dir=output_dataset,
+            neg_bg_img_dir=background_image_dir,
             num_cropmix=args['num_cropmix'],
-            n_crpmx_obj=args['n_crpmx_obj']
+            max_obj_num=args['max_obj_num'],
+            pos_bg_rate=args['pos_bg_rate'],
+            pos_obj_rate=args['pos_obj_rate']
         )
 
         print('cropmix finished')
 
 
-    # addobj
-    if args['addobj']:
-        add_obj_on_background(
-            bg_img_dir=Path(args['background_image_dir']),
-            obj_img_dir=Path(args['cropped_object_dir']),
-            dataset_dir=output,
-            n_addobj=args['num_addobj'],
-            n_obj=args['n_addobj_obj']
-        )
+    # # addobj
+    # if args['addobj']:
+    #     add_obj_on_background(
+    #         bg_img_dir=Path(args['background_image_dir']),
+    #         obj_img_dir=Path(args['cropped_object_dir']),
+    #         dataset_dir=output_dataset,
+    #         n_addobj=args['num_addobj'],
+    #         n_obj=args['n_addobj_obj']
+    #     )
 
-        print('addobj finished')
+    #     print('addobj finished')
 
 
     # dropout
     if args['dropout']:
-        dropout(output)
+        dropout(output_dataset)
         print('\ndropout finished')
 
 

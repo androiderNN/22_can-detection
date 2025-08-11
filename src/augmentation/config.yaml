@@ -1,8 +1,9 @@
 # パス設定
-input: '../../dataset/dataset_ultralytics_random'
-output: '../../dataset/randomhide_cropmix_10000'
+input_dataset: '../../dataset/dataset_ultralytics_random'
+output_dataset: '../../dataset/randomhide_cropmix_10000'
 background_image_dir: '../../download/dataset_original/background_images'
-cropped_object_dir: '../../download/dataset/cropped_objects'
+positive_object_dir: '../../download/dataset/cropped_objects'
+negative_object_dir: '../../download/dataset_original/cropped_objects'
 
 # augmentationを適用しない画像も使用するか
 use_unaugmented: False
@@ -16,7 +17,7 @@ n_rndhide_obj: 1
 # cropmixの設定
 cropmix: True
 num_cropmix: 5000
-n_crpmx_obj: 1
+max_obj_num: 1
 
 # addobjの設定
 addobj: True

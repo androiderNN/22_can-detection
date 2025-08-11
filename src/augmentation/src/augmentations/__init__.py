@@ -1,4 +1,4 @@
-from .cropmix import cropmix
+from .make_occulusion import make_occulusion
 from .randomhide import randomhide
 from .dropout import dropout
-from .add_object_on_background import add_obj_on_background
+from .cropmix import cropmix
