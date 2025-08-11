@@ -37,15 +37,36 @@ def add_obj_on_bg_image(bg_img_path: Path, obj_dir: Path, obj_list: list, n_obj:
             continue
 
 
-        # 貼り付け座標決定と貼り付け実行
+        # 貼り付け座標決定
         x = random.randint(0, x_max)
         y = random.randint(0, y_max)
 
-        bg_img.paste(obj_img, (x, y))
-
-
         # ラベル作成
         label = Label(bg_img.size, obj_class, (x, y, x + obj_img.size[0], y + obj_img.size[1]))
+
+
+        # オブジェクトの重なりが大きい場合はやりなおし
+        l_x1, l_y1, l_x2, l_y2 = label.coor_abs
+        flag = False
+
+        for l in label_list:
+            x1, y1, x2, y2 = l.coor_abs
+            vertices = [[x1, y1], [x1, y2], [x2, y1], [x2, y2]]
+
+            # 各頂点が新規ラベル内に入っているか
+            vertices = [l_x1<v[0]<l_x2 and l_y1<v[1]<l_y2 for v in vertices]
+
+            # 2頂点以上が内包されている場合
+            if sum(vertices) >= 2:
+                flag = True
+                break
+
+        if flag:
+            continue
+
+
+        # 貼り付けの実行とラベル追加
+        bg_img.paste(obj_img, (x, y))
         label_list.append(label)
 
         n += 1
