@@ -4,7 +4,7 @@ import os
 import shutil
 import random
 
-from src.augmentations import randomhide, cropmix, dropout
+from src.augmentations import randomhide, cropmix, dropout, add_obj_on_background
 
 
 def load_config(yaml_path ='config.yaml'):
@@ -104,6 +104,17 @@ def main():
         )
 
         print('cropmix finished')
+
+
+    # addobj
+    if args['addobj']:
+        add_obj_on_background(
+            bg_img_dir=args['background_image_dir'],
+            obj_img_dir=args['cropped_object_dir'],
+            dataset_dir=args['output'],
+            n_addobj=args['num_addobj'],
+            n_obj=args['n_addobj_obj']
+        )
 
 
     # dropout
