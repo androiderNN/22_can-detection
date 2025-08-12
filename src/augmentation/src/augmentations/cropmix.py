@@ -122,8 +122,8 @@ def cropmix(
     pos_bg_rate: 背景画像に陽性画像を使用する割合
     pos_obj_rate: オブジェクトに陽性画像を使用する割合'''
     # 陰性画像のバリデーション分割
-    neg_bgs = split_negative_backgrounds(neg_bg_img_dir, test_size=0.2, random_state=random_state)
-    neg_objs = split_negative_objects(neg_obj_img_dir, test_size=0.2, random_state=random_state)
+    neg_bgs = split_negative_backgrounds(neg_bg_img_dir)
+    neg_objs = split_negative_objects(neg_obj_img_dir)
 
 
     # train/valごとにcropmix実行
