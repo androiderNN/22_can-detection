@@ -32,3 +32,5 @@ occulusion_pos_obj_rate: 0.8
 
 # dropoutの設定
 dropout: True
+min_num_holes: 20
+max_num_holes: 30

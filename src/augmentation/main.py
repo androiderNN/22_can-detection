@@ -130,7 +130,11 @@ def main():
 
     # dropout
     if args['dropout']:
-        dropout(output_dataset)
+        dropout(
+            output_dataset,
+            min_num_holes=args['min_num_holes'],
+            max_num_holes=args['max_num_holes']
+        )
         print('\ndropout finished')
 
 
