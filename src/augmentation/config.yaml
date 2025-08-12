@@ -19,7 +19,7 @@ cropmix: True
 num_cropmix: 5000
 max_obj_num: 1
 pos_bg_rate: 0.5
-pos_obj_rate: 0.5
+pos_obj_rate: 0.8
 
 # addobjの設定
 addobj: True
