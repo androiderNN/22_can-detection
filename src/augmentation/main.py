@@ -69,11 +69,23 @@ def make_tree(input_dataset: Path, output_dataset: Path, use_unaugmented_images:
 def main():
     # 設定のロード
     args = load_config()
-    input_dataset, output_dataset = Path(args['input_dataset']), Path(args['output_dataset'])
-    background_image_dir = Path(args['background_image_dir'])
-    positive_object_dir = Path(args['positive_object_dir'])
-    negative_object_dir = Path(args['negative_object_dir'])
+
+    paths = args['paths']
+    args_unaugmented = args['unaugmented']
+    args_randomhide = args['randomhide']
+    args_cropmix = args['cropmix']
+    args_occulusion = args['occulusion']
+    args_dropout = args['dropout']
+
     random_state = args['random_state']
+
+
+    # パス設定
+    input_dataset, output_dataset = Path(paths['input_dataset']), Path(paths['output_dataset'])
+    background_image_dir = Path(paths['background_image_dir'])
+    positive_object_dir = Path(paths['positive_object_dir'])
+    negative_object_dir = Path(paths['negative_object_dir'])
+    random_state = paths['random_state']
 
     # 出力ディレクトリの存在可否判定
     if not os.path.exists(input_dataset):
@@ -81,32 +93,32 @@ def main():
 
 
     # ツリーのコピー
-    make_tree(input_dataset, output_dataset, args['use_unaugmented'], args['num_unaugmented'])
+    make_tree(input_dataset, output_dataset, args_unaugmented['use_unaugmented'], args_unaugmented['num_unaugmented'])
 
 
     # randomhide
-    if args['randomhide']:
+    if args_randomhide['randomhide']:
         randomhide(
             input_dataset=input_dataset,
             output_dataset=output_dataset,
-            num_randomhide=args['num_randomhide'],
-            n_rndhide_obj=args['n_rndhide_obj']
+            num_randomhide=args_randomhide['num'],
+            n_rndhide_obj=args_randomhide['n_obj']
         )
 
 
     # cropmix
-    if args['cropmix']:
+    if args_cropmix['cropmix']:
         cropmix(
             input_dataset_dir=input_dataset,
             output_dataset_dir=output_dataset,
             neg_bg_img_dir=background_image_dir,
             pos_obj_img_dir=positive_object_dir,
             neg_obj_img_dir=negative_object_dir,
-            num_cropmix=args['num_cropmix'],
-            max_obj_num=args['max_obj_num'],
-            pos_bg_rate=args['cropmix_pos_bg_rate'],
-            pos_obj_rate=args['cropmix_pos_obj_rate'],
-            shrink_obj=args['shrink_obj']
+            num_cropmix=args_cropmix['num'],
+            max_obj_num=args_cropmix['max_obj_num'],
+            pos_bg_rate=args_cropmix['pos_bg_rate'],
+            pos_obj_rate=args_cropmix['pos_obj_rate'],
+            shrink_obj=args_cropmix['shrink_obj'],
             random_state=random_state
         )
 
@@ -114,15 +126,15 @@ def main():
 
 
     # occulusion
-    if args['make_occulusion']:
+    if args_occulusion['make_occulusion']:
         make_occulusion(
             input_dataset=input_dataset,
             output_dataset=output_dataset,
             pos_obj_img_dir=positive_object_dir,
             neg_obj_img_dir=negative_object_dir,
-            num_occulude=args['num_occulusion'],
-            n_occulude_obj=args['n_occulusion_obj'],
-            pos_obj_rate=args['occulusion_pos_obj_rate'],
+            num_occulude=args_occulusion['num'],
+            n_occulude_obj=args_occulusion['n_obj'],
+            pos_obj_rate=args_occulusion['pos_obj_rate'],
             random_state=random_state
         )
 
@@ -130,11 +142,11 @@ def main():
 
 
     # dropout
-    if args['dropout']:
+    if args_dropout['dropout']:
         dropout(
             output_dataset,
-            min_num_holes=args['min_num_holes'],
-            max_num_holes=args['max_num_holes']
+            min_num_holes=args_dropout['min_num_holes'],
+            max_num_holes=args_dropout['max_num_holes']
         )
         print('\ndropout finished')
 
