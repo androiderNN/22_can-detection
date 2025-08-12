@@ -1,3 +1,5 @@
+
+from typing import Tuple
 import random
 import os
 from pathlib import Path
@@ -6,13 +8,14 @@ from PIL import Image, ImageFile
 from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
 from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
+from ..utils.split_negative_images import split_negative_objects
 
 
-def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
+def check_overlap_edge(obj_size: Tuple, tgt_obj: Label, coor: list[float]):
     '''
     貼り付けによってオブジェクトの辺が隠れるかを判定する
     隠れる場合はlabelを修正する必要があるため'''
-    pst_coor = coor + [coor[i] + src_obj.size[i] for i in range(2)]
+    pst_coor = coor + [coor[i] + obj_size[i] for i in range(2)]
 
     # 辺の向きごとに隠れているか判定
     horizontal = pst_coor[0] < tgt_obj.coor_abs[0] and tgt_obj.coor_abs[2] < pst_coor[2]
@@ -21,94 +24,128 @@ def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
     return horizontal or vertical
 
 
-def paste_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label], target_label: list[Label]):
+def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):
     '''
     1オブジェクトをコピペする'''
-    # 対象のオブジェクトの選定
-    src_obj = random.choice(src_label)
-    target_obj = random.choice(target_label)
-
-
     # 貼り付け先の座標の決定
-    x = random.randint(target_obj.coor_abs[0] - src_obj.size[0], target_obj.coor_abs[2])
-    y = random.randint(target_obj.coor_abs[1] - src_obj.size[1], target_obj.coor_abs[3])
+    x = random.randint(target_obj.coor_abs[0] - obj_img.size[0], target_obj.coor_abs[2])
+    y = random.randint(target_obj.coor_abs[1] - obj_img.size[1], target_obj.coor_abs[3])
 
-    x = min(target_img.size[0] - src_obj.size[0] - 1, max(0, x))
-    y = min(target_img.size[1] - src_obj.size[1] - 1, max(0, y))
+    x = min(bg_img.size[0] - obj_img.size[0] - 1, max(0, x))
+    y = min(bg_img.size[1] - obj_img.size[1] - 1, max(0, y))
+
 
     # 貼り付けによって辺が隠れないか判定
     # 隠れる場合は離脱
-    if check_overlap_edge(src_obj, target_obj, [x, y]):
+    if check_overlap_edge(obj_img.size, target_obj, [x, y]):
         raise LargeOcculusionError
 
 
     # 合成
-    cropped_img = src_img.crop(box=src_obj.coor_abs)
-    target_img.paste(cropped_img, (x, y))
-
+    bg_img.paste(obj_img, (x, y))
 
     # ラベル作成
-    mixed_label = [src_obj.class_id] + coor_abs_to_yolo(src_img.size, [x, y, x + src_obj.size[0], y + src_obj.size[1]])
-    mixed_label = [str(i) for i in mixed_label]
-    mixed_label = ' '.join(mixed_label) + '\n'
+    obj_annot = [obj_class] + coor_abs_to_yolo(bg_img.size, [x, y, x + obj_img.size[0], y + obj_img.size[1]])
+    obj_annot = [str(i) for i in obj_annot]
+    obj_annot = ' '.join(obj_annot) + '\n'
+
+    return obj_annot
 
 
-    # 貼り付け先のオブジェクトを選択肢から外す
-    target_label.remove(target_obj)
-    mixed_label = [mixed_label, target_obj.make_writable_format()]
-
-
-    return target_img, mixed_label
-
-
-def make_occulusion_image(input_dataset: Path, output_dataset: Path, src: str, target: str, train_set: str, n_occulude: int =1):
+def make_occulusion_image(
+        bg_img: Image,
+        labels: list[Label],
+        obj_paths: list[Tuple[int, Path]],
+        n_occulude: int
+) -> list[str]:
     '''
-    2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
-    # パス設定
-    img_dir = input_dataset/'images'/train_set
-    label_path = input_dataset/'labels'/train_set
-
-    # 画像読み込み
-    src_img = Image.open(img_dir/f'{src}.jpg')
-    target_img = Image.open(img_dir/f'{target}.jpg')
-
-    # ラベル読み込みとターゲットのラベル数チェック
-    src_label = load_label(src_img.size, label_path/f'{src}.txt')
-    target_label = load_label(target_img.size, label_path/f'{target}.txt')
-
-    if len(target_label) == 5:
+    背景画像にオブジェクトを合成し、書き込み形式のアノテーションを返す'''
+    # ラベル数チェック
+    if len(labels) == 5:
         raise InvalidLabelDataError
 
 
     # n_occuludeまたは制約上限回数合成を行う
-    mixed_label = list()
+    pasted_annot = list()
 
-    for _ in range(min(n_occulude, 5 - len(target_label), len(target_label))):
-        target_img, mx_label = paste_one_obj(src_img, target_img, src_label, target_label)
-        mixed_label.extend(mx_label)
-
-
-    # ラベル作成
-    target_label = [l.make_writable_format() for l in target_label]
-    target_label.extend(mixed_label)
+    n_paste = min(n_occulude, 5 - len(labels), len(labels))
+    i = 0
+    num_erros = 0
 
 
-    # 保存
-    target_img.save(output_dataset/'images'/train_set/f'{target}_occlusion_{src}.jpg')
+    while i < n_paste and num_erros < 5:
+        # 貼り付け先選定
+        target_obj = random.choice(labels)
 
-    with open(output_dataset/'labels'/train_set/f'{target}_occulusion_{src}.txt', 'w') as f:
-        f.writelines(target_label)
+        # 貼り付けオブジェクト決定
+        obj_class, obj_path = obj_paths[0]
+        obj_img = Image.open(obj_path)
 
 
-def make_occulusion(input_dataset: Path, output_dataset: Path, num_occulude: int, n_occulde_obj: int =1):
+        # 貼り付け
+        try:
+            obj_label = paste_one_obj(bg_img, target_obj, obj_img, obj_class)
+        except LargeOcculusionError:
+            num_erros += 1
+            continue
+
+
+        # ラベル追加
+        pasted_annot.append(obj_label)
+
+        # 貼り付け先オブジェクトを選択肢から除外
+        labels.remove(target_obj)
+        pasted_annot.append(target_obj.make_writable_format())
+
+        # 貼り付けオブジェクトを削除
+        _ = obj_paths.pop(0)
+
+
+        i += 1
+
+
+    # 貼り付けがすべて失敗した場合
+    if i == 0:
+        raise InvalidLabelDataError
+
+    # ラベルをすべて書き込み形式に変換して返す
+    labels = [l.make_writable_format() for l in labels]
+    return labels + pasted_annot
+
+
+def make_occulusion(
+        input_dataset: Path,
+        output_dataset: Path,
+        pos_obj_img_dir: Path,
+        neg_obj_img_dir: Path,
+        num_occulude: int,
+        n_occulude_obj: int =1,
+        pos_obj_rate: float =0.5,
+        random_state: int =0
+):
+    '''
+    背景画像へのオブジェクト貼り付けを行う
+    
+    n_occulde_obj: 1枚の背景に貼り付けるオブジェクトの最大個数
+    pos_obj_rate: オブジェクトに陽性画像を使用する割合'''
+    # 陰性画像のバリデーション分割
+    neg_objs = split_negative_objects(neg_obj_img_dir)
+
+    # train/valごとに実行
     for train_set in ['train', 'val']:
         print(f'\nstart generating {train_set} occulusion')
-        data_names = [i[:-4] for i in os.listdir(input_dataset/'images'/train_set)]
 
+        # パスの設定
+        bg_names = [i[:-4] for i in os.listdir(input_dataset/'images'/train_set)]
+        pos_obj_list = os.listdir(pos_obj_img_dir/train_set)
+
+
+        # 試行回数の設定
         n_occl = num_occulude if train_set == 'train' else num_occulude//10
 
         n = 0   # 成功回数
         c = 0   # 総試行回数
+
 
         while n < n_occl:
             c += 1
@@ -118,16 +155,54 @@ def make_occulusion(input_dataset: Path, output_dataset: Path, num_occulude: int
                 print('\nocculusionの試行がnum_occuludeの3倍を超過')
                 return
 
-            # 使用する画像の選定
-            src = random.choice(data_names)
-            target = random.choice(data_names)
+
+            # 背景選択
+            bg_name = random.choice(bg_names)
+            bg_img_path = input_dataset/'images'/train_set/f'{bg_name}.jpg'
+            bg_img = Image.open(bg_img_path)
+
+            bg_label_path = input_dataset/'labels'/train_set/f'{bg_name}.txt'
+            labels = load_label(bg_img.size, bg_label_path)
+
+
+            # オブジェクト選択
+            pos_obj_paths = list()
+            neg_obj_paths = list()
+
+            for _ in range(n_occulude_obj):
+                # 乱数で陽性オブジェクトを使用するか決定する
+                if random.random() < pos_obj_rate:
+                    # 陽性オブジェクトを使用する場合
+                    obj = random.choice(pos_obj_list)
+                    pos_obj_paths.append(pos_obj_img_dir/train_set/obj)
+                else:
+                    # 陰性オブジェクトを使用する場合
+                    obj = random.choice(neg_objs[train_set])
+                    neg_obj_paths.append(neg_obj_img_dir/obj)
+
+            # 陽性オブジェクトと陰性オブジェクトを統合する
+            # (クラスid, パス)の形式に変換する 陰性オブジェクトのクラスは-1
+            pos_obj_paths = [(p.stem.split('_')[0], p) for p in pos_obj_paths]
+            neg_obj_paths = [(-1, p) for p in neg_obj_paths]
+
+            obj_paths = pos_obj_paths + neg_obj_paths
+
 
             # 合成の実行
             try:
-                make_occulusion_image(input_dataset, output_dataset, src, target, train_set, n_occulde_obj)
+                # make_occulusion_image(input_dataset, output_dataset, src, target, train_set, n_occulde_obj)
+                annots = make_occulusion_image(bg_img, labels, obj_paths, n_occulude_obj)
                 n += 1
-            except (InvalidLabelDataError, LargeOcculusionError):
-                pass
+            except InvalidLabelDataError:
+                continue
+
+
+            # 保存
+            bg_img.save(output_dataset/'images'/train_set/f'{bg_name}_occulusion.jpg')
+
+            with open(output_dataset/'labels'/train_set/f'{bg_name}_occulusion.txt', 'w') as f:
+                f.writelines(annots)
+
 
         print(f'finished generating {train_set} occulusion')
 

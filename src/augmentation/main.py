@@ -120,7 +120,7 @@ def main():
             pos_obj_img_dir=positive_object_dir,
             neg_obj_img_dir=negative_object_dir,
             num_occulude=args['num_occulusion'],
-            n_occulde_obj=args['n_occulusion_obj'],
+            n_occulude_obj=args['n_occulusion_obj'],
             pos_obj_rate=args['occulusion_pos_obj_rate'],
             random_state=random_state
         )
