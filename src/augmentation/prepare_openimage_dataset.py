@@ -2,7 +2,7 @@ from pathlib import Path
 import os
 import shutil
 
-from src.open_image_dataset import extract_labels, crop_objects, download_images
+from src.open_image_dataset import extract_labels, crop_objects_manual, download_images
 
 dataset_dir = Path('../../download/dataset_original/open_image_dataset_v7')
 
@@ -18,7 +18,7 @@ def crop_and_overwrite_images():
     )
 
     p = dataset_dir/'detection'
-    crop_objects(
+    crop_objects_manual(
         p/'images',
         p/'labels',
         p/'images_cropped'
