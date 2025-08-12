@@ -13,21 +13,31 @@ from ..utils.split_negative_images import split_negative_backgrounds, split_nega
 from ..utils.detect_large_occulusion import detect_large_occulusion
 
 
-def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int):
+def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int, shrink_obj: bool =False):
     '''
     オブジェクト1つを貼り付ける
     既存のオブジェクトとの重なりを計算して適切な位置に貼り付ける
     
     labels: 既存のオブジェクトのラベルリスト
     obj_class: オブジェクトのクラス オブジェクトが検出対象でない場合は-1'''
+    # オブジェクトの縮小
+    if shrink_obj:
+        # 最小サイズは150px
+        max_div = obj_img.size[1] // 150
+        div = random.randint(1, max_div)
+
+        # 縮小
+        obj_img = obj_img.resize(((obj_img.size[0]//div, obj_img.size[1]//div)))
+
+
     # 座標取得
     x_max = bg_img.size[0] - obj_img.size[0]
     y_max = bg_img.size[1] - obj_img.size[1]
 
     # オブジェクトが背景画像より大きい場合
     if x_max < 0 or y_max < 0:
-        # オブジェクトを1/4にリサイズして再度貼り付け
-        obj_img = obj_img.resize((obj_img.size[0]//4, obj_img.size[1]//4))
+        # オブジェクトを1/3にリサイズして再度貼り付け
+        obj_img = obj_img.resize((obj_img.size[0]//3, obj_img.size[1]//3))
         x_max = bg_img.size[0] - obj_img.size[0]
         y_max = bg_img.size[1] - obj_img.size[1]
 
@@ -59,7 +69,7 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
         labels.append(label)
 
 
-def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int, Path]]) -> Tuple[Image, list[Label]]:
+def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int, Path]], shrink_obj: bool =False) -> Tuple[Image, list[Label]]:
     '''
     bg_img_pathで指定された背景画像に、obj_listから選択したオブジェクトを貼り付ける
 
@@ -81,7 +91,7 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
 
         # 貼り付けの実行
         try:
-            paste_one_image(bg_img, labels, obj_img, obj_class)
+            paste_one_image(bg_img, labels, obj_img, obj_class, shrink_obj)
             i += 1
         except LargeOcculusionError:
             # 貼り付け処理時に問題が生じた場合
@@ -106,6 +116,7 @@ def cropmix(
         max_obj_num: int =2,
         pos_bg_rate: float =0.5,
         pos_obj_rate: float =0.5,
+        shrink_obj: bool =False,
         random_state: int =0
 ):
     '''
@@ -174,7 +185,7 @@ def cropmix(
 
             # 貼り付け実行
             try:
-                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths)
+                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, shrink_obj)
             except InvalidLabelDataError:
                 continue
 

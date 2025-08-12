@@ -106,6 +106,7 @@ def main():
             max_obj_num=args['max_obj_num'],
             pos_bg_rate=args['cropmix_pos_bg_rate'],
             pos_obj_rate=args['cropmix_pos_obj_rate'],
+            shrink_obj=args['shrink_obj']
             random_state=random_state
         )
 
