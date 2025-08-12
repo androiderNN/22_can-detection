@@ -103,8 +103,8 @@ def main():
             neg_obj_img_dir=negative_object_dir,
             num_cropmix=args['num_cropmix'],
             max_obj_num=args['max_obj_num'],
-            pos_bg_rate=args['pos_bg_rate'],
-            pos_obj_rate=args['pos_obj_rate']
+            pos_bg_rate=args['cropmix_pos_bg_rate'],
+            pos_obj_rate=args['cropmix_pos_obj_rate']
         )
 
         print('cropmix finished')
@@ -115,8 +115,11 @@ def main():
         make_occulusion(
             input_dataset=input_dataset,
             output_dataset=output_dataset,
+            pos_obj_img_dir=positive_object_dir,
+            neg_obj_img_dir=negative_object_dir,
             num_occulude=args['num_occulusion'],
-            n_occulde_obj=args['n_occulusion_obj']
+            n_occulde_obj=args['n_occulusion_obj'],
+            pos_obj_rate=args['occulusion_pos_obj_rate']
         )
 
         print('make_occulusion finished')
