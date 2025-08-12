@@ -9,6 +9,7 @@ from sklearn.model_selection import train_test_split
 from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
 from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
+from ..utils.split_negative_images import split_negative_backgrounds, split_negative_objects
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int):
@@ -120,15 +121,9 @@ def cropmix(
     max_obj_num: 1枚の背景に貼り付けるオブジェクトの最大個数
     pos_bg_rate: 背景画像に陽性画像を使用する割合
     pos_obj_rate: オブジェクトに陽性画像を使用する割合'''
-    # 陰性画像のリストアップ
-    neg_bg_list = [i for i in os.listdir(neg_bg_img_dir) if i[-4:] == '.jpg']
-    neg_obj_list = [i for i in os.listdir(neg_obj_img_dir) if i[-4:] == '.jpg']
-
     # 陰性画像のバリデーション分割
-    neg_bgs = dict()
-    neg_bgs['train'], neg_bgs['val'] = train_test_split(neg_bg_list, test_size=0.2, random_state=random_state)
-    neg_objs = dict()
-    neg_objs['train'], neg_objs['val'] = train_test_split(neg_obj_list, test_size=0.2, random_state=random_state)
+    neg_bgs = split_negative_backgrounds(neg_bg_img_dir, test_size=0.2, random_state=random_state)
+    neg_objs = split_negative_objects(neg_obj_img_dir, test_size=0.2, random_state=random_state)
 
 
     # train/valごとにcropmix実行
