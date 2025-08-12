@@ -1,6 +1,6 @@
 # パス設定
 input_dataset: '../../dataset/dataset_ultralytics_random'
-output_dataset: '../../dataset/randomhide_cropmix_10000'
+output_dataset: '../../dataset/test'
 background_image_dir: '../../download/dataset_original/background_images'
 positive_object_dir: '../../download/dataset/cropped_objects'
 negative_object_dir: '../../download/dataset_original/negative_objects'
@@ -17,14 +17,14 @@ n_rndhide_obj: 1
 # cropmixの設定
 cropmix: True
 num_cropmix: 5000
-max_obj_num: 1
+max_obj_num: 3
 pos_bg_rate: 0.5
 pos_obj_rate: 0.8
 
-# addobjの設定
-addobj: True
-num_addobj: 5000
-n_addobj_obj: 2
+# occulusionの設定
+make_occulusion: True
+num_occulusion: 5000
+n_occulusion_obj: 2
 
 # dropoutの設定
 dropout: True

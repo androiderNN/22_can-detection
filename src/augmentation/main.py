@@ -4,7 +4,7 @@ import os
 import shutil
 import random
 
-from src.augmentations import randomhide, cropmix, dropout
+from src.augmentations import randomhide, cropmix, make_occulusion, dropout
 
 
 def load_config(yaml_path ='config.yaml'):
@@ -110,17 +110,16 @@ def main():
         print('cropmix finished')
 
 
-    # # addobj
-    # if args['addobj']:
-    #     add_obj_on_background(
-    #         bg_img_dir=Path(args['background_image_dir']),
-    #         obj_img_dir=Path(args['cropped_object_dir']),
-    #         dataset_dir=output_dataset,
-    #         n_addobj=args['num_addobj'],
-    #         n_obj=args['n_addobj_obj']
-    #     )
+    # occulusion
+    if args['make_occulusion']:
+        make_occulusion(
+            input_dataset=input_dataset,
+            output_dataset=output_dataset,
+            num_occulude=args['num_occulusion'],
+            n_occulde_obj=args['n_occulusion_obj']
+        )
 
-    #     print('addobj finished')
+        print('make_occulusion finished')
 
 
     # dropout

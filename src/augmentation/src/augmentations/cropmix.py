@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 from sklearn.model_selection import train_test_split
 
-from ..utils.errors import InvalidLabelData, LargeOcculusionError
+from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
 from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 
@@ -97,7 +97,7 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
 
     # 一度も貼り付けが成功しなかった場合
     if i == 0:
-        raise InvalidLabelData
+        raise InvalidLabelDataError
 
     return bg_img, labels
 
@@ -186,7 +186,7 @@ def cropmix(
             # 貼り付け実行
             try:
                 img, labels = cropmix_one_image(bg_img_path, labels, obj_paths)
-            except InvalidLabelData:
+            except InvalidLabelDataError:
                 continue
 
 

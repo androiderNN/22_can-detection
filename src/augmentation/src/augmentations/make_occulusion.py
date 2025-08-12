@@ -21,7 +21,7 @@ def check_overlap_edge(src_obj: Label, tgt_obj: Label, coor: list[float]):
     return horizontal or vertical
 
 
-def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label], target_label: list[Label]):
+def paste_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label], target_label: list[Label]):
     '''
     1オブジェクトをコピペする'''
     # 対象のオブジェクトの選定
@@ -61,12 +61,12 @@ def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label
     return target_img, mixed_label
 
 
-def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: str, n_cropmix: int =1):
+def make_occulusion_image(input_dataset: Path, output_dataset: Path, src: str, target: str, train_set: str, n_occulude: int =1):
     '''
     2枚の画像の間でオブジェクトの切り抜きと合成を行う'''
     # パス設定
-    img_dir = input/'images'/train_set
-    label_path = input/'labels'/train_set
+    img_dir = input_dataset/'images'/train_set
+    label_path = input_dataset/'labels'/train_set
 
     # 画像読み込み
     src_img = Image.open(img_dir/f'{src}.jpg')
@@ -80,11 +80,11 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
         raise InvalidLabelDataError
 
 
-    # n_cropmixまたは制約上限回数合成を行う
+    # n_occuludeまたは制約上限回数合成を行う
     mixed_label = list()
 
-    for _ in range(min(n_cropmix, 5 - len(target_label), len(target_label))):
-        target_img, mx_label = mix_one_obj(src_img, target_img, src_label, target_label)
+    for _ in range(min(n_occulude, 5 - len(target_label), len(target_label))):
+        target_img, mx_label = paste_one_obj(src_img, target_img, src_label, target_label)
         mixed_label.extend(mx_label)
 
 
@@ -94,28 +94,28 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
 
 
     # 保存
-    target_img.save(output/'images'/train_set/f'{target}_cropmix_{src}.jpg')
+    target_img.save(output_dataset/'images'/train_set/f'{target}_occlusion_{src}.jpg')
 
-    with open(output/'labels'/train_set/f'{target}_cropmix_{src}.txt', 'w') as f:
+    with open(output_dataset/'labels'/train_set/f'{target}_occulusion_{src}.txt', 'w') as f:
         f.writelines(target_label)
 
 
-def cropmix(input: Path, output: Path, num_cropmix: int, n_crpmx_obj: int =1):
+def make_occulusion(input_dataset: Path, output_dataset: Path, num_occulude: int, n_occulde_obj: int =1):
     for train_set in ['train', 'val']:
-        print(f'\nstart generating {train_set} cropmix')
-        data_names = [i[:-4] for i in os.listdir(input/'images'/train_set)]
+        print(f'\nstart generating {train_set} occulusion')
+        data_names = [i[:-4] for i in os.listdir(input_dataset/'images'/train_set)]
 
-        n_crpmx = num_cropmix if train_set == 'train' else num_cropmix//10
+        n_occl = num_occulude if train_set == 'train' else num_occulude//10
 
         n = 0   # 成功回数
         c = 0   # 総試行回数
 
-        while n < n_crpmx:
+        while n < n_occl:
             c += 1
 
             # エラーが多すぎる場合は停止
-            if c >= 3*n_crpmx:
-                print('\ncropmixの試行がnum_cropmixの3倍を超過')
+            if c >= 3*n_occl:
+                print('\nocculusionの試行がnum_occuludeの3倍を超過')
                 return
 
             # 使用する画像の選定
@@ -124,10 +124,10 @@ def cropmix(input: Path, output: Path, num_cropmix: int, n_crpmx_obj: int =1):
 
             # 合成の実行
             try:
-                cropmix_image(input, output, src, target, train_set, n_crpmx_obj)
+                make_occulusion_image(input_dataset, output_dataset, src, target, train_set, n_occulde_obj)
                 n += 1
             except (InvalidLabelDataError, LargeOcculusionError):
                 pass
 
-        print(f'finished generating {train_set} cropmix')
+        print(f'finished generating {train_set} occulusion')
 
