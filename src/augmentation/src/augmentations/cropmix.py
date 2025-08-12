@@ -4,6 +4,7 @@ import os
 import random
 from pathlib import Path
 from PIL import Image
+from sklearn.model_selection import train_test_split
 
 from ..utils.label import Label, InvalidLabelData, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
@@ -123,12 +124,22 @@ def cropmix(
     max_obj_num: 1枚の背景に貼り付けるオブジェクトの最大個数
     pos_bg_rate: 背景画像に陽性画像を使用する割合
     pos_obj_rate: オブジェクトに陽性画像を使用する割合'''
+    # 陰性画像のリストアップ
+    neg_bg_list = [i for i in os.listdir(neg_bg_img_dir) if i[-4:] == '.jpg']
+    neg_obj_list = [i for i in os.listdir(neg_obj_img_dir) if i[-4:] == '.jpg']
+
+    # 陰性画像のバリデーション分割
+    neg_bgs = dict()
+    neg_bgs['train'], neg_bgs['val'] = train_test_split(neg_bg_list, test_size=0.2)
+    neg_objs = dict()
+    neg_objs['train'], neg_objs['val'] = train_test_split(neg_obj_list, test_size=0.2)
+
+
+    # train/valごとにcropmix実行
     for train_set in ['train', 'val']:
         # ファイル名リスト
         pos_bg_list = [i for i in os.listdir(input_dataset_dir/'images'/train_set) if i[-4:] == '.jpg']
-        neg_bg_list = [i for i in os.listdir(neg_bg_img_dir) if i[-4:] == '.jpg']
-        pos_obj_list = [i for i in os.listdir(pos_obj_img_dir) if i[-4:] == '.jpg']
-        neg_obj_list = [i for i in os.listdir(neg_obj_img_dir) if i[-4:] == '.jpg']
+        pos_obj_list = [i for i in os.listdir(pos_obj_img_dir/train_set) if i[-4:] == '.jpg']
 
 
         # n_mix回cropmixを実行する
@@ -145,7 +156,7 @@ def cropmix(
                 labels = load_label(Image.open(bg_img_path).size, input_dataset_dir/f'labels/{train_set}/{bg.split('.')[0]}.txt')
             else:
                 # 陰性背景を使用する場合
-                bg = random.choice(neg_bg_list)
+                bg = random.choice(neg_bgs[train_set])
                 bg_img_path = neg_bg_img_dir/bg
                 labels = list()
 
@@ -164,10 +175,10 @@ def cropmix(
                 if random.random() > pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
                     obj = random.choice(pos_obj_list)
-                    pos_obj_paths.append(pos_obj_img_dir/obj)
+                    pos_obj_paths.append(pos_obj_img_dir/train_set/obj)
                 else:
                     # 陰性オブジェクトを使用する場合
-                    obj = random.choice(neg_obj_list)
+                    obj = random.choice(neg_objs[train_set])
                     neg_obj_paths.append(neg_obj_img_dir/obj)
 
             # 陽性オブジェクトと陰性オブジェクトを統合する
