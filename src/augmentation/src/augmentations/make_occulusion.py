@@ -3,7 +3,8 @@ import os
 from pathlib import Path
 from PIL import Image, ImageFile
 
-from ..utils.label import InvalidLabelData, Label, load_label
+from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
+from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 
 
@@ -38,7 +39,7 @@ def mix_one_obj(src_img: ImageFile, target_img: ImageFile, src_label: list[Label
     # 貼り付けによって辺が隠れないか判定
     # 隠れる場合は離脱
     if check_overlap_edge(src_obj, target_obj, [x, y]):
-        raise InvalidLabelData
+        raise LargeOcculusionError
 
 
     # 合成
@@ -76,7 +77,7 @@ def cropmix_image(input: Path, output: Path, src: str, target: str, train_set: s
     target_label = load_label(target_img.size, label_path/f'{target}.txt')
 
     if len(target_label) == 5:
-        raise InvalidLabelData
+        raise InvalidLabelDataError
 
 
     # n_cropmixまたは制約上限回数合成を行う
@@ -125,7 +126,7 @@ def cropmix(input: Path, output: Path, num_cropmix: int, n_crpmx_obj: int =1):
             try:
                 cropmix_image(input, output, src, target, train_set, n_crpmx_obj)
                 n += 1
-            except InvalidLabelData:
+            except (InvalidLabelDataError, LargeOcculusionError):
                 pass
 
         print(f'finished generating {train_set} cropmix')

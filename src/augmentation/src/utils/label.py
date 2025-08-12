@@ -3,11 +3,6 @@ from pathlib import Path
 from .coordinate_transform import coor_yolo_to_abs
 
 
-class InvalidLabelData(Exception):
-    '''
-    合成結果が不適切なトレーニングデータになる場合の例外'''
-
-
 class Label:
     '''
     オブジェクト1つ分のアノテーションを表すカスタムクラス'''

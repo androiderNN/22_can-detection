@@ -6,14 +6,9 @@ from pathlib import Path
 from PIL import Image
 from sklearn.model_selection import train_test_split
 
-from ..utils.label import Label, InvalidLabelData, load_label
+from ..utils.errors import InvalidLabelData, LargeOcculusionError
+from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
-
-
-class LargeOcculusionError(Exception):
-    '''
-    オブジェクトの重なりが大きい場合のエラー'''
-    pass
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int):
