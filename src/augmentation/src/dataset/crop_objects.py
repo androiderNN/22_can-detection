@@ -9,15 +9,24 @@ from ..utils.label import load_label
 def crop_objects(dataset_path: Path, save_dir: Path):
     '''
     dataset_pathの画像からオブジェクトを切り出してsave_dirに保存する'''
-    img_names = [i[:-4] for i in os.listdir(dataset_path/'images/train') if i[-4:]=='.jpg']
+    if not os.path.exists(save_dir):
+        os.mkdir(save_dir)
 
-    for img_name in img_names:
-        # 画像とラベル読み込み
-        img = Image.open(dataset_path/f'images/train/{img_name}.jpg')
-        labels = load_label(img.size, dataset_path/f'labels/train/{img_name}.txt')
+    for train_set in ['train', 'val']:
+        if not os.path.exists(save_dir/train_set):
+            os.mkdir(save_dir/train_set)
 
-        # 各オブジェクトを切り出して保存する
-        for i, label in enumerate(labels):
-            obj_img = img.crop(label.coor_abs)
-            obj_img.save(save_dir/f'{label.class_id}_{img_name}_{i}.jpg')
+        img_names = [i[:-4] for i in os.listdir(dataset_path/'images'/train_set) if i[-4:]=='.jpg']
+
+        for img_name in img_names:
+            # 画像とラベル読み込み
+            img = Image.open(dataset_path/f'images/{train_set}/{img_name}.jpg')
+            labels = load_label(img.size, dataset_path/f'labels/{train_set}/{img_name}.txt')
+
+            # 各オブジェクトを切り出して保存する
+            for i, label in enumerate(labels):
+                obj_img = img.crop(label.coor_abs)
+                obj_img.save(save_dir/f'{train_set}/{label.class_id}_{img_name}_{i}.jpg')
+        
+        print(f'{train_set} cropped')
 
