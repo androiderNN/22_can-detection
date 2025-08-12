@@ -69,7 +69,7 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
         labels.append(label)
 
 
-def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int, Path]], max_obj_num: int =2) -> Tuple[Image, list[Label]]:
+def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int, Path]]) -> Tuple[Image, list[Label]]:
     '''
     bg_img_pathで指定された背景画像に、obj_listから選択したオブジェクトを貼り付ける
 
@@ -78,20 +78,15 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
     neg_obj_paths: 貼り付ける陰性オブジェクトのパスのリスト'''
     bg_img = Image.open(bg_img_path)
 
-    # objectの個数を決定する
-    n_obj = random.randint(1, max_obj_num)
-    n_obj = min(n_obj, 5 - len(labels))
-
-
     # n_obj回貼り付けられるまで繰り返す
     # 10回貼り付けエラーが生じたら終了する
     i = 0
     num_errors = 0
 
 
-    while i < n_obj and num_errors < 10:
+    while obj_paths and num_errors < 10:
         # オブジェクト選択
-        obj_class, obj_path = random.choice(obj_paths)
+        obj_class, obj_path = obj_paths.pop(0)
         obj_img = Image.open(obj_path)
 
         # 貼り付けの実行
@@ -155,11 +150,16 @@ def cropmix(
                 labels = list()
 
 
+            # objectの個数を決定する
+            n_obj = random.randint(1, max_obj_num)
+            n_obj = min(n_obj, 5 - len(labels))
+
+
             # 使用するオブジェクトを決定する
             pos_obj_paths = list()
             neg_obj_paths = list()
 
-            for _ in range(max_obj_num):
+            for _ in range(n_obj):
                 # 乱数で陽性オブジェクトを使用するか決定する
                 if random.random() > pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
@@ -179,7 +179,7 @@ def cropmix(
 
             # 貼り付け実行
             try:
-                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, max_obj_num)
+                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths)
             except InvalidLabelData:
                 continue
 
