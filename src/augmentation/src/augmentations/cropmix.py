@@ -111,7 +111,8 @@ def cropmix(
         num_cropmix: int,
         max_obj_num: int =2,
         pos_bg_rate: float =0.5,
-        pos_obj_rate: float =0.5
+        pos_obj_rate: float =0.5,
+        random_state: int =0
 ):
     '''
     背景画像へのオブジェクト貼り付けを行う
@@ -125,9 +126,9 @@ def cropmix(
 
     # 陰性画像のバリデーション分割
     neg_bgs = dict()
-    neg_bgs['train'], neg_bgs['val'] = train_test_split(neg_bg_list, test_size=0.2)
+    neg_bgs['train'], neg_bgs['val'] = train_test_split(neg_bg_list, test_size=0.2, random_state=random_state)
     neg_objs = dict()
-    neg_objs['train'], neg_objs['val'] = train_test_split(neg_obj_list, test_size=0.2)
+    neg_objs['train'], neg_objs['val'] = train_test_split(neg_obj_list, test_size=0.2, random_state=random_state)
 
 
     # train/valごとにcropmix実行

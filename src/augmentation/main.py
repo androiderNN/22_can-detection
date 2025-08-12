@@ -73,6 +73,7 @@ def main():
     background_image_dir = Path(args['background_image_dir'])
     positive_object_dir = Path(args['positive_object_dir'])
     negative_object_dir = Path(args['negative_object_dir'])
+    random_state = args['random_state']
 
     # 出力ディレクトリの存在可否判定
     if not os.path.exists(input_dataset):
@@ -104,7 +105,8 @@ def main():
             num_cropmix=args['num_cropmix'],
             max_obj_num=args['max_obj_num'],
             pos_bg_rate=args['cropmix_pos_bg_rate'],
-            pos_obj_rate=args['cropmix_pos_obj_rate']
+            pos_obj_rate=args['cropmix_pos_obj_rate'],
+            random_state=random_state
         )
 
         print('cropmix finished')
@@ -119,7 +121,8 @@ def main():
             neg_obj_img_dir=negative_object_dir,
             num_occulude=args['num_occulusion'],
             n_occulde_obj=args['n_occulusion_obj'],
-            pos_obj_rate=args['occulusion_pos_obj_rate']
+            pos_obj_rate=args['occulusion_pos_obj_rate'],
+            random_state=random_state
         )
 
         print('make_occulusion finished')

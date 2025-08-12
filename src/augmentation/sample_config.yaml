@@ -5,6 +5,9 @@ background_image_dir: '../../download/dataset_original/background_images'
 positive_object_dir: '../../download/dataset/cropped_objects'
 negative_object_dir: '../../download/dataset_original/negative_objects'
 
+# 乱数シード
+random_state: 0
+
 # augmentationを適用しない画像も使用するか
 use_unaugmented: False
 num_unaugmented: 5000
