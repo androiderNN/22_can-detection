@@ -9,6 +9,12 @@ from ..utils.label import Label, InvalidLabelData, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 
 
+class LargeOcculusionError(Exception):
+    '''
+    オブジェクトの重なりが大きい場合のエラー'''
+    pass
+
+
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int):
     '''
     オブジェクト1つを貼り付ける
@@ -22,7 +28,10 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
 
     # オブジェクトが背景画像より大きい場合
     if x_max < 0 or y_max < 0:
-        raise InvalidLabelData
+        # オブジェクトを1/4にリサイズして再度貼り付け
+        obj_img = obj_img.resize((obj_img.size[0]//4, obj_img.size[1]//4))
+        x_max = bg_img.size[0] - obj_img.size[0]
+        y_max = bg_img.size[1] - obj_img.size[1]
 
 
     # 貼り付け座標決定
@@ -39,7 +48,6 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
 
     # オブジェクトの重なりが大きい場合はやりなおし
     l_x1, l_y1, l_x2, l_y2 = label.coor_abs
-    flag = False
 
     for l in labels:
         x1, y1, x2, y2 = l.coor_abs
@@ -50,11 +58,7 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
 
         # 2頂点以上が内包されている場合
         if sum(vertices) >= 2:
-            flag = True
-            break
-
-    if flag:
-        raise InvalidLabelData
+            raise LargeOcculusionError
 
 
     # 貼り付けの実行
@@ -75,15 +79,17 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
     bg_img = Image.open(bg_img_path)
 
     # objectの個数を決定する
-    n_obj = random.randint(0, max_obj_num)
+    n_obj = random.randint(1, max_obj_num)
     n_obj = min(n_obj, 5 - len(labels))
 
 
     # n_obj回貼り付けられるまで繰り返す
-    # 5回貼り付けエラーが生じたら終了する
+    # 10回貼り付けエラーが生じたら終了する
+    i = 0
     num_errors = 0
 
-    while n_obj > 0 and num_errors < 5:
+
+    while i < n_obj and num_errors < 10:
         # オブジェクト選択
         obj_class, obj_path = random.choice(obj_paths)
         obj_img = Image.open(obj_path)
@@ -91,12 +97,16 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
         # 貼り付けの実行
         try:
             paste_one_image(bg_img, labels, obj_img, obj_class)
-        except InvalidLabelData:
+            i += 1
+        except LargeOcculusionError:
             # 貼り付け処理時に問題が生じた場合
             num_errors += 1
             continue
 
-        n_obj -= 1
+
+    # 一度も貼り付けが成功しなかった場合
+    if i == 0:
+        raise InvalidLabelData
 
     return bg_img, labels
 
@@ -129,7 +139,9 @@ def cropmix(
         # n_mix回cropmixを実行する
         n_mix = num_cropmix if train_set == 'train' else num_cropmix // 10
 
-        for i in range(n_mix):
+        i = 0
+
+        while i < n_mix:
             # 乱数で陽性背景を使用するかを決定する
             if random.random() > pos_bg_rate:
                 # 陽性背景を使用する場合
@@ -166,7 +178,10 @@ def cropmix(
 
 
             # 貼り付け実行
-            img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, max_obj_num)
+            try:
+                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, max_obj_num)
+            except InvalidLabelData:
+                continue
 
 
             # 保存
@@ -177,4 +192,6 @@ def cropmix(
 
             with open(output_dataset_dir/'labels'/train_set/f'{imgname}.txt', 'w') as f:
                 f.writelines(labels)
+
+            i += 1
 
