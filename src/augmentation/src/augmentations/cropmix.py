@@ -10,6 +10,7 @@ from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
 from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 from ..utils.split_negative_images import split_negative_backgrounds, split_negative_objects
+from ..utils.detect_large_occulusion import detect_large_occulusion
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int):
@@ -44,17 +45,9 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
 
 
     # オブジェクトの重なりが大きい場合はやりなおし
-    l_x1, l_y1, l_x2, l_y2 = label.coor_abs
-
     for l in labels:
-        x1, y1, x2, y2 = l.coor_abs
-        vertices = [[x1, y1], [x1, y2], [x2, y1], [x2, y2]]
-
-        # 各頂点が新規ラベル内に入っているか
-        vertices = [l_x1<v[0]<l_x2 and l_y1<v[1]<l_y2 for v in vertices]
-
-        # 2頂点以上が内包されている場合
-        if sum(vertices) >= 2:
+        # 既存の各オブジェクトについて判定
+        if detect_large_occulusion(l.coor_abs, label.coor_abs):
             raise LargeOcculusionError
 
 

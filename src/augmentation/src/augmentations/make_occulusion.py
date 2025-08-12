@@ -9,35 +9,26 @@ from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
 from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 from ..utils.split_negative_images import split_negative_objects
-
-
-def check_overlap_edge(obj_size: Tuple, tgt_obj: Label, coor: list[float]):
-    '''
-    貼り付けによってオブジェクトの辺が隠れるかを判定する
-    隠れる場合はlabelを修正する必要があるため'''
-    pst_coor = coor + [coor[i] + obj_size[i] for i in range(2)]
-
-    # 辺の向きごとに隠れているか判定
-    horizontal = pst_coor[0] < tgt_obj.coor_abs[0] and tgt_obj.coor_abs[2] < pst_coor[2]
-    vertical = pst_coor[1] < tgt_obj.coor_abs[1] and tgt_obj.coor_abs[3] < pst_coor[3]
-
-    return horizontal or vertical
+from ..utils.detect_large_occulusion import detect_large_occulusion
 
 
 def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):
     '''
     1オブジェクトをコピペする'''
+    obj_width, obj_height = obj_img.size
+
     # 貼り付け先の座標の決定
-    x = random.randint(target_obj.coor_abs[0] - obj_img.size[0], target_obj.coor_abs[2])
-    y = random.randint(target_obj.coor_abs[1] - obj_img.size[1], target_obj.coor_abs[3])
+    x = random.randint(target_obj.coor_abs[0] - obj_width, target_obj.coor_abs[2])
+    y = random.randint(target_obj.coor_abs[1] - obj_height, target_obj.coor_abs[3])
 
-    x = min(bg_img.size[0] - obj_img.size[0] - 1, max(0, x))
-    y = min(bg_img.size[1] - obj_img.size[1] - 1, max(0, y))
+    x = min(bg_img.size[0] - obj_width - 1, max(0, x))
+    y = min(bg_img.size[1] - obj_height - 1, max(0, y))
 
 
-    # 貼り付けによって辺が隠れないか判定
-    # 隠れる場合は離脱
-    if check_overlap_edge(obj_img.size, target_obj, [x, y]):
+    # オブジェクトの重なりが大きい場合は離脱
+    paste_coor = [x, y, x + obj_width, y + obj_height]
+
+    if detect_large_occulusion(target_obj.coor_abs, paste_coor):
         raise LargeOcculusionError
 
 
