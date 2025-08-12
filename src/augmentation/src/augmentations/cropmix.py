@@ -140,7 +140,7 @@ def cropmix(
 
         while i < n_mix:
             # 乱数で陽性背景を使用するかを決定する
-            if random.random() > pos_bg_rate:
+            if random.random() < pos_bg_rate:
                 # 陽性背景を使用する場合
                 bg = random.choice(pos_bg_list)
                 bg_img_path = input_dataset_dir/'images'/train_set/bg
@@ -163,7 +163,7 @@ def cropmix(
 
             for _ in range(n_obj):
                 # 乱数で陽性オブジェクトを使用するか決定する
-                if random.random() > pos_obj_rate:
+                if random.random() < pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
                     obj = random.choice(pos_obj_list)
                     pos_obj_paths.append(pos_obj_img_dir/train_set/obj)
