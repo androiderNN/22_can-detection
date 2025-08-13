@@ -85,7 +85,6 @@ def main():
     background_image_dir = Path(paths['background_image_dir'])
     positive_object_dir = Path(paths['positive_object_dir'])
     negative_object_dir = Path(paths['negative_object_dir'])
-    random_state = paths['random_state']
 
     # 出力ディレクトリの存在可否判定
     if not os.path.exists(input_dataset):
@@ -93,7 +92,7 @@ def main():
 
 
     # ツリーのコピー
-    make_tree(input_dataset, output_dataset, args_unaugmented['use_unaugmented'], args_unaugmented['num_unaugmented'])
+    make_tree(input_dataset, output_dataset, args_unaugmented['use_unaugmented'], args_unaugmented['num'])
 
 
     # randomhide
@@ -126,7 +125,7 @@ def main():
 
 
     # occulusion
-    if args_occulusion['make_occulusion']:
+    if args_occulusion['occulusion']:
         make_occulusion(
             input_dataset=input_dataset,
             output_dataset=output_dataset,
