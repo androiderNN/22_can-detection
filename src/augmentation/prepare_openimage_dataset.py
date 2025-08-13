@@ -28,12 +28,25 @@ def crop_and_overwrite_images():
 
 def download_images_automatic():
     '''
-    指定カテゴリの画像を自動ダウンロードする'''
+    指定カテゴリの画像を自動ダウンロードする
+    選別後の画像を上書きするので注意'''
+    # 作成済みの画像をリストアップする
+    exist_images = set(os.listdir(dataset_dir/'background_images'))
+
+
+    # カテゴリごとに処理
     categories = ['Bottle', 'Tin can']
 
     for cat in categories:
         print(f'\ndownloading {cat}')
-        download_images([cat], oi_dir/f'download/{cat}', True)
+
+        cat_path = oi_dir/f'download/{cat}'
+        download_images([cat], cat_path, True)
+
+        # すでに背景に追加済みの画像は削除
+        for img in os.listdir(cat_path/'data'):
+            if img in exist_images:
+                os.remove(cat_path/'data'/img)
 
 
 def collect_background_images():
