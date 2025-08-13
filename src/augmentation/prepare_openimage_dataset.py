@@ -4,7 +4,8 @@ import shutil
 
 from src.open_image_dataset import extract_labels, crop_objects, download_images
 
-dataset_dir = Path('../../download/dataset_original/open_image_dataset_v7')
+dataset_dir = Path('../../download/dataset_original')
+oi_dir = dataset_dir/'open_image_dataset_v7'
 
 
 def crop_and_overwrite_images():
@@ -34,11 +35,24 @@ def collect_cropped_images():
 
 
 def download_images_automatic():
-    categories = ['Bathroom accessory', 'Bookcase', 'Bottle', 'Tin can']
+    categories = ['Bottle', 'Tin can']
 
     for cat in categories:
         print(f'\ndownloading {cat}')
-        download_images([cat], f'../../download/dataset_original/open_image_dataset_v7/download/{cat}', True)
+        download_images([cat], oi_dir/f'download/{cat}', True)
+
+
+def collect_background_images():
+    '''
+    選別済みの画像をbackgroundディレクトリに移動する'''
+    categories = ['Bottle', 'Tin can']
+
+    for cat in categories:
+        data_dir = oi_dir/'download'/cat/'data'
+        imgs = os.listdir(dataset_dir)
+
+        for img in imgs:
+            shutil.move(data_dir/img, dataset_dir/'background_images'/img)
 
 
 if __name__ == '__main__':

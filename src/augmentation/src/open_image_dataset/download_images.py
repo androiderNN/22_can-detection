@@ -18,7 +18,8 @@ def download_images(categories: list[str], download_dir: Path, is_detection: boo
 
 
     # ダウンロード実行
-    for train_set in ['train', 'validation', 'test']:
+    # for train_set in ['train', 'validation', 'test']:
+    for train_set in ['train']:
         print(train_set, 'split')
 
         # データセット設定

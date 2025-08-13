@@ -11,6 +11,24 @@ LABEL_DICT = {
 }
 
 
+def check_bbox(x1, y1, x2, y2):
+    '''
+    入力されたbboxのサイズを判定する
+    基準以下ならTrueを返す'''
+    width = x2 - x1
+    height = y2 - y1
+
+    # 幅/高さが閾値以下
+    if width < 50 or height < 100:
+        return True
+
+    # 高さが幅の1.1倍~2.5倍におさまるか判定する
+    if not 1.1*width < height < 2.5*width:
+        return True
+
+    return False
+
+
 def crop_objects_image(img_path: Path, label_path: Path, object_dir: Path, filename: str):
     '''
     特定の画像からオブジェクトを切り出す'''
@@ -34,9 +52,15 @@ def crop_objects_image(img_path: Path, label_path: Path, object_dir: Path, filen
         category = LABEL_DICT[category]
 
 
-        # クロップ
+        # bboxチェック
         x, y = img.size
         coor_abs = [obj[1]*x, obj[2]*y, obj[3]*x, obj[4]*y]
+
+        if check_bbox(**coor_abs):
+            continue
+
+
+        # クロップ
         img_cropped = img.crop(coor_abs)
 
         # 保存
