@@ -34,7 +34,7 @@ def download_images(categories: list[str], download_dir: Path, is_detection: boo
 
         # ダウンロード
         dataset.export(
-            export_dir=download_dir,
+            export_dir=str(download_dir),
             dataset_type=types.COCODetectionDataset()
         )
 

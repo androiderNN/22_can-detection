@@ -13,16 +13,16 @@ def crop_and_overwrite_images():
     手動ダウンロードしたデータセットから必要なオブジェクトを切り出す
     人力で選別した画像を上書きするので注意'''
     extract_labels(
-        dataset_dir,
+        oi_dir,
         'oidv6-train-annotations-bbox.csv',
         'extracted_labels.csv'
     )
 
-    p = dataset_dir/'detection'
+    p = oi_dir/'detection'
     crop_objects(
         p/'images',
-        p/'labels',
-        p/'images_cropped'
+        p/'images_cropped',
+        p/'extracted_labels.csv'
     )
 
 
@@ -35,7 +35,7 @@ def download_images_automatic():
 
 
     # カテゴリごとに処理
-    categories = ['Bottle', 'Tin can']
+    categories = ['Tin can']
 
     for cat in categories:
         print(f'\ndownloading {cat}')
@@ -63,4 +63,4 @@ def collect_background_images():
 
 
 if __name__ == '__main__':
-    pass
+    crop_and_overwrite_images()
