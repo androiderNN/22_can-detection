@@ -54,7 +54,7 @@ def detect_large_occulusion(down_obj_coor: list[int], up_obj_coor: list[int]) ->
     if max(cover_rate) >= 0.9:
         return True
     
-    if cover_rate[0] * cover_rate[1] > 0.7:
+    if cover_rate[0] * cover_rate[1] > 0.5:
         return True
 
 
