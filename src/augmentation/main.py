@@ -6,8 +6,10 @@ import random
 
 from src.augmentations import randomhide, cropmix, make_occulusion, dropout
 
+YAML_PATH = 'config.yaml'
 
-def load_config(yaml_path ='config.yaml'):
+
+def load_config(yaml_path=YAML_PATH):
     with open(yaml_path, 'r') as f:
         args = yaml.safe_load(f)
 
@@ -64,6 +66,13 @@ def make_tree(input_dataset: Path, output_dataset: Path, use_unaugmented_images:
 
     with open(output_dataset/'data.yaml', 'w') as f:
         yaml.safe_dump(config, f)
+
+
+    # config.yamlコピー
+    shutil.copy(
+        src=YAML_PATH,
+        dst=output_dataset/'config.yaml'
+    )
 
 
 def main():
