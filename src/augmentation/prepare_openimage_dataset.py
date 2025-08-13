@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 import shutil
+from PIL import Image
 
 from src.open_image_dataset import extract_labels, crop_objects, download_images
 
@@ -59,8 +60,18 @@ def collect_background_images():
         imgs = os.listdir(data_dir)
 
         for img in imgs:
-            shutil.move(data_dir/img, dataset_dir/'background_images'/img)
+            img_path = data_dir/img
+
+            # カラーチャンネルがRGBでない場合は変換する
+            image = Image.open(img_path)
+
+            if image.mode != 'RGB':
+                image = image.convert('RGB')
+                image.save(img_path)
+
+            # 移動
+            shutil.move(img_path, dataset_dir/'background_images'/img)
 
 
 if __name__ == '__main__':
-    crop_and_overwrite_images()
+    pass
