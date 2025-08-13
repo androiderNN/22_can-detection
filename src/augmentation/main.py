@@ -76,6 +76,7 @@ def main():
     args_cropmix = args['cropmix']
     args_occulusion = args['occulusion']
     args_dropout = args['dropout']
+    args_tinyobject = args['tinyobject']
 
     random_state = args['random_state']
 
@@ -117,7 +118,6 @@ def main():
             max_obj_num=args_cropmix['max_obj_num'],
             pos_bg_rate=args_cropmix['pos_bg_rate'],
             pos_obj_rate=args_cropmix['pos_obj_rate'],
-            shrink_obj=args_cropmix['shrink_obj'],
             shuffle_color=args_cropmix['shuffle_color'],
             random_state=random_state
         )
@@ -150,6 +150,27 @@ def main():
             max_num_holes=args_dropout['max_num_holes']
         )
         print('\ndropout finished')
+
+
+    # create small objects
+    if args_tinyobject['tinyobject']:
+        cropmix(
+            input_dataset_dir=input_dataset,
+            output_dataset_dir=output_dataset,
+            neg_bg_img_dir=background_image_dir,
+            pos_obj_img_dir=positive_object_dir,
+            neg_obj_img_dir=negative_object_dir,
+            num_cropmix=args_tinyobject['num'],
+            max_obj_num=args_tinyobject['max_obj_num'],
+            pos_bg_rate=args_tinyobject['pos_bg_rate'],
+            pos_obj_rate=args_tinyobject['pos_obj_rate'],
+            shrink_obj=True,
+            shuffle_color=args_tinyobject['shuffle_color'],
+            aug_name='tinyobj',
+            random_state=random_state
+        )
+
+        print('small objects created')
 
 
     print('\ndataset saved.')

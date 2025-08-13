@@ -23,12 +23,11 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     obj_class: オブジェクトのクラス オブジェクトが検出対象でない場合は-1'''
     # オブジェクトの縮小
     if shrink_obj:
-        # 最小サイズは150px
-        max_div = obj_img.size[1] // 150
-        div = random.randint(1, max_div)
+        # 最小サイズは100px
+        max_div = obj_img.size[1] // 100
 
         # 縮小
-        obj_img = obj_img.resize(((obj_img.size[0]//div, obj_img.size[1]//div)))
+        obj_img = obj_img.resize(((obj_img.size[0]//max_div, obj_img.size[1]//max_div)))
 
 
     # 座標取得
@@ -131,6 +130,7 @@ def cropmix(
         pos_obj_rate: float =0.5,
         shrink_obj: bool =False,
         shuffle_color: bool =False,
+        aug_name: str = 'cropmix',
         random_state: int =0
 ):
     '''
@@ -199,13 +199,13 @@ def cropmix(
 
             # 貼り付け実行
             try:
-                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, shrink_obj)
+                img, labels = cropmix_one_image(bg_img_path, labels, obj_paths, shrink_obj, shuffle_color)
             except InvalidLabelDataError:
                 continue
 
 
             # 保存
-            imgname = f'{bg_img_path.stem.split('.')[0]}_cropmix_{i}'
+            imgname = f'{bg_img_path.stem.split('.')[0]}_{aug_name}_{i}'
             img.save(output_dataset_dir/'images'/train_set/f'{imgname}.jpg')
 
             labels = [l.make_writable_format() for l in labels]
@@ -215,5 +215,5 @@ def cropmix(
 
             i += 1
         
-        print(f'\nfinished generating {train_set} cropmix')
+        print(f'\nfinished generating {train_set} {aug_name}')
 

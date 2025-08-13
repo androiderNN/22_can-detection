@@ -27,7 +27,6 @@ cropmix:
   max_obj_num: 3
   cropmix_pos_bg_rate: 0.5
   cropmix_pos_obj_rate: 0.8
-  shrink_obj: False
   shuffle_color: False
 
 # occulusionの設定
@@ -36,9 +35,19 @@ occulusion:
   num_occulusion: 5000
   n_occulusion_obj: 2
   occulusion_pos_obj_rate: 0.8
+  shuffle_color: False
 
 # dropoutの設定
 dropout:
   dropout: True
   min_num_holes: 20
   max_num_holes: 30
+
+# tinyobjectの設定
+tinyobject:
+  tinyobject: False
+  num: 1000
+  max_obj_num: 5
+  pos_bg_rate: 0
+  pos_obj_rate: 0.8
+  shuffle_color: False
