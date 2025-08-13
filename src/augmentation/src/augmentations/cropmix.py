@@ -25,6 +25,7 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     if shrink_obj:
         # 最小サイズは100px
         max_div = obj_img.size[1] // 100
+        max_div = max(max_div, 1)
 
         # 縮小
         obj_img = obj_img.resize(((obj_img.size[0]//max_div, obj_img.size[1]//max_div)))
