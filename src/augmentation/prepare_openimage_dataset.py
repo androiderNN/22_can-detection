@@ -26,15 +26,9 @@ def crop_and_overwrite_images():
     )
 
 
-def collect_cropped_images():
-    # 切り抜き済みの画像を一つのディレクトリにまとめる
-    p = dataset_dir/'detection/images_cropped'
-    for d in os.listdir(p):
-        for img in os.listdir(p/d):
-            shutil.copy(p/d/img, '../../download/dataset_original/negative_objects/'+img)
-
-
 def download_images_automatic():
+    '''
+    指定カテゴリの画像を自動ダウンロードする'''
     categories = ['Bottle', 'Tin can']
 
     for cat in categories:
