@@ -49,7 +49,7 @@ def collect_background_images():
 
     for cat in categories:
         data_dir = oi_dir/'download'/cat/'data'
-        imgs = os.listdir(dataset_dir)
+        imgs = os.listdir(data_dir)
 
         for img in imgs:
             shutil.move(data_dir/img, dataset_dir/'background_images'/img)
