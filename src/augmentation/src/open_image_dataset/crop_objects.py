@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from PIL import Image
 import pandas as pd
+import json
 
 
 LABEL_DICT = {
@@ -88,3 +89,41 @@ def crop_objects(image_dir: Path, object_dir: Path, label_path: Path):
         )
 
     print('crop finished')
+
+
+def crop_objects_from_automatic_download(category_dir: Path):
+    '''
+    自動ダウンロードした画像からオブジェクトを切り出す'''
+    cropped_dir = category_dir/'cropped_images'
+    os.mkdir(cropped_dir)
+
+    # 切り出し対象のカテゴリ
+    categories = ['Tin can', 'Drink', 'Beer']
+
+    # 画像のリストアップ
+    images = set(os.listdir(category_dir/'data'))
+
+
+    # ラベル読み込み
+    with open(category_dir/'labels.json') as f:
+        labels = json.load(f)
+
+    cat_to_id = {c['name']: c['id'] for c in labels['categories'] if c['name'] in categories}
+    id_to_cat = {c['id']: c['name'] for c in labels['categories'] if c['name'] in categories}
+    id_to_img = {i['id']: i['file_name'] for i in labels['images']}
+
+    categories = [cat_to_id[c] for c in categories]
+
+
+    # アノテーションを一つずつ確認し、切り出し対象だった場合はクロップして保存
+    for annot in labels['annotations']:
+        img_name = id_to_img[annot['image_id']]
+        if img_name in images and annot['category_id'] in categories:
+            x, y, w, h = annot['bbox']
+            x1, y1, x2, y2 = x, y, x+w, y+h
+
+            if check_bbox(x1, y1, x2, y2):
+                continue
+
+            img = Image.open(category_dir/'data'/img_name).crop([x1, y1, x2, y2])
+            img.save(cropped_dir/f'{img_name.split('.')[0]}_{annot['id']}_{id_to_cat[annot['category_id']]}.jpg')
