@@ -20,7 +20,7 @@ def check_bbox(x1, y1, x2, y2):
     height = y2 - y1
 
     # 幅/高さが閾値以下
-    if width < 50 or height < 50:
+    if width < 50 or height < 100:
         return True
 
     # 高さが幅の0.7倍~3.5倍におさまるか判定する
