@@ -10,6 +10,7 @@ from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 from ..utils.split_negative_images import split_negative_objects
 from ..utils.detect_large_occulusion import detect_large_occulusion
+from ..utils.transform_color import transform_color
 
 
 def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):
@@ -47,7 +48,8 @@ def make_occulusion_image(
         bg_img: Image,
         labels: list[Label],
         obj_paths: list[Tuple[int, Path]],
-        n_occulude: int
+        n_occulude: int,
+        shuffle_color: bool =False
 ) -> list[str]:
     '''
     背景画像にオブジェクトを合成し、書き込み形式のアノテーションを返す'''
@@ -71,6 +73,11 @@ def make_occulusion_image(
         # 貼り付けオブジェクト決定
         obj_class, obj_path = obj_paths[0]
         obj_img = Image.open(obj_path)
+
+
+        # 陰性オブジェクトの場合色入れ替え
+        if shuffle_color and obj_class == -1:
+            obj_img = transform_color(obj_img)
 
 
         # 貼り付け
@@ -112,6 +119,7 @@ def make_occulusion(
         num_occulude: int,
         n_occulude_obj: int =1,
         pos_obj_rate: float =0.5,
+        shuffle_color: bool =False,
         random_state: int =0
 ):
     '''
@@ -182,7 +190,7 @@ def make_occulusion(
             # 合成の実行
             try:
                 # make_occulusion_image(input_dataset, output_dataset, src, target, train_set, n_occulde_obj)
-                annots = make_occulusion_image(bg_img, labels, obj_paths, n_occulude_obj)
+                annots = make_occulusion_image(bg_img, labels, obj_paths, n_occulude_obj, shuffle_color)
                 n += 1
             except InvalidLabelDataError:
                 continue

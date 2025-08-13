@@ -11,6 +11,7 @@ from ..utils.label import Label, load_label
 from ..utils.coordinate_transform import coor_abs_to_yolo
 from ..utils.split_negative_images import split_negative_backgrounds, split_negative_objects
 from ..utils.detect_large_occulusion import detect_large_occulusion
+from ..utils.transform_color import transform_color
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int, shrink_obj: bool =False):
@@ -69,7 +70,13 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
         labels.append(label)
 
 
-def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int, Path]], shrink_obj: bool =False) -> Tuple[Image, list[Label]]:
+def cropmix_one_image(
+        bg_img_path: Path,
+        labels: list,
+        obj_paths: list[Tuple[int, Path]],
+        shrink_obj: bool =False,
+        shuffle_color: bool =False
+) -> Tuple[Image, list[Label]]:
     '''
     bg_img_pathで指定された背景画像に、obj_listから選択したオブジェクトを貼り付ける
 
@@ -88,6 +95,12 @@ def cropmix_one_image(bg_img_path: Path, labels: list, obj_paths: list[Tuple[int
         # オブジェクト選択
         obj_class, obj_path = obj_paths.pop(0)
         obj_img = Image.open(obj_path)
+
+
+        # 陰性オブジェクトの場合色入れ替え
+        if shuffle_color and obj_class == -1:
+            obj_img = transform_color(obj_img)
+
 
         # 貼り付けの実行
         try:
@@ -117,6 +130,7 @@ def cropmix(
         pos_bg_rate: float =0.5,
         pos_obj_rate: float =0.5,
         shrink_obj: bool =False,
+        shuffle_color: bool =False,
         random_state: int =0
 ):
     '''
@@ -200,4 +214,6 @@ def cropmix(
                 f.writelines(labels)
 
             i += 1
+        
+        print(f'\nfinished generating {train_set} cropmix')
 

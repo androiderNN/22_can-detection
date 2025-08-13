@@ -118,6 +118,7 @@ def main():
             pos_bg_rate=args_cropmix['pos_bg_rate'],
             pos_obj_rate=args_cropmix['pos_obj_rate'],
             shrink_obj=args_cropmix['shrink_obj'],
+            shuffle_color=args_cropmix['shuffle_color'],
             random_state=random_state
         )
 
@@ -134,6 +135,7 @@ def main():
             num_occulude=args_occulusion['num'],
             n_occulude_obj=args_occulusion['n_obj'],
             pos_obj_rate=args_occulusion['pos_obj_rate'],
+            shuffle_color=args_cropmix['shuffle_color'],
             random_state=random_state
         )
 

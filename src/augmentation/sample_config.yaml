@@ -27,6 +27,8 @@ cropmix:
   max_obj_num: 3
   cropmix_pos_bg_rate: 0.5
   cropmix_pos_obj_rate: 0.8
+  shrink_obj: False
+  shuffle_color: False
 
 # occulusionの設定
 occulusion:
