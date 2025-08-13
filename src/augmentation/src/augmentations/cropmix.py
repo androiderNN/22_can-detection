@@ -147,6 +147,8 @@ def cropmix(
 
     # train/valごとにcropmix実行
     for train_set in ['train', 'val']:
+        print(f'\start generating {train_set} {aug_name}')
+
         # ファイル名リスト
         pos_bg_list = [i for i in os.listdir(input_dataset_dir/'images'/train_set) if i[-4:] == '.jpg']
         pos_obj_list = [i for i in os.listdir(pos_obj_img_dir/train_set) if i[-4:] == '.jpg']
@@ -216,5 +218,5 @@ def cropmix(
 
             i += 1
         
-        print(f'\nfinished generating {train_set} {aug_name}')
-
+        print(f'finished generating {train_set} {aug_name}')
+    print(f'{aug_name} finished')
