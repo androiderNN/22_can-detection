@@ -34,25 +34,18 @@ def crop_objects_image(img_path: Path, label_path: Path, object_dir: Path, filen
         category = LABEL_DICT[category]
 
 
-        # ディレクトリ作成
-        dirname = object_dir/filename
-
-        if not os.path.exists(dirname):
-            os.mkdir(dirname)
-
-
         # クロップ
         x, y = img.size
         coor_abs = [obj[1]*x, obj[2]*y, obj[3]*x, obj[4]*y]
         img_cropped = img.crop(coor_abs)
 
         # 保存
-        img_cropped.save(dirname/f'{filename}_{i}_{category}.jpg')
+        img_cropped.save(object_dir/f'{filename}_{i}_{category}.jpg')
 
 
 def crop_objects(image_dir: Path, label_dir: Path, object_dir: Path):
     '''
-    各画像からボトル等の画像を切り出して保存する'''
+    手動ダウンロードした画像からボトル等の画像を切り出して保存する'''
     img_ids = [f[:-4] for f in os.listdir(image_dir) if f[-4:] == '.jpg']
 
     for img_id in img_ids:

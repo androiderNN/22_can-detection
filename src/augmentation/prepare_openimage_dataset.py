@@ -2,14 +2,14 @@ from pathlib import Path
 import os
 import shutil
 
-from src.open_image_dataset import extract_labels, crop_objects_manual, download_images
+from src.open_image_dataset import extract_labels, crop_objects, download_images
 
 dataset_dir = Path('../../download/dataset_original/open_image_dataset_v7')
 
 
 def crop_and_overwrite_images():
     '''
-    ダウンロードしたデータセットから必要なオブジェクトを切り出す
+    手動ダウンロードしたデータセットから必要なオブジェクトを切り出す
     人力で選別した画像を上書きするので注意'''
     extract_labels(
         dataset_dir,
@@ -18,7 +18,7 @@ def crop_and_overwrite_images():
     )
 
     p = dataset_dir/'detection'
-    crop_objects_manual(
+    crop_objects(
         p/'images',
         p/'labels',
         p/'images_cropped'
