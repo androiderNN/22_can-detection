@@ -5,7 +5,7 @@ import cv2
 
 from .utils import calc_iou
 
-IOU_THRESH = 0.95
+IOU_THRESH = 0.80
 
 
 def concat_img(img: ndarray) -> ndarray:
