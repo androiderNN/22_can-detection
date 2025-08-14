@@ -3,7 +3,7 @@ from typing import Tuple
 from numpy import ndarray
 import cv2
 
-from utils import calc_iou
+from .utils import calc_iou
 
 IOU_THRESH = 0.95
 
@@ -39,7 +39,7 @@ def calc_original_coor(img_shp: Tuple, box: list) -> list:
         # 画像の横幅が縦幅より大きい場合
         if y1 > img_y:
             # オブジェクトが反転エリアにある場合
-            box[1] -= height
+            box[1] -= img_y
             box[0] = img_x - x1 - width
         elif y1 < img_y < y1 + height:
             # オブジェクトが境界をまたいでいる場合
@@ -49,8 +49,8 @@ def calc_original_coor(img_shp: Tuple, box: list) -> list:
         # 画像の縦幅が横幅より大きい場合
         if x1 > img_x:
             # オブジェクトが反転エリアにある場合
-            box[0] -= width
-            box[0] = img_x - x1 - width
+            box[0] -= img_x
+            box[0] = img_x - box[0] - width
         elif x1 < img_x < x1 + width:
             # オブジェクトが境界をまたいでいる場合
             pass
