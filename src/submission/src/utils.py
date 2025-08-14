@@ -61,3 +61,37 @@ def concat_img(img: ndarray) -> ndarray:
         concatted_img = cv2.hconcat([img, flipped_img])
     
     return concatted_img
+
+
+def calc_original_coor(img_shp: Tuple, box: list) -> list:
+    '''
+    連結済みの画像での検出座標を元の画像での座標に変換する
+    bboxのフォーマット: [x_min, y_min, width, height]'''
+    box = list(box)
+
+    img_y, img_x = img_shp[0], img_shp[1]
+    x1, y1, width, height = box
+
+    # 縦横比に応じて計算
+    if img_y < img_x:
+        # 画像の横幅が縦幅より大きい場合
+        if y1 > img_y:
+            # オブジェクトが反転エリアにある場合
+            # 高さを引く
+            box[1] -= height
+        elif y1 < img_y < y1 + height:
+            # オブジェクトが境界をまたいでいる場合
+            pass
+
+    else:
+        # 画像の縦幅が横幅より大きい場合
+        if x1 > img_x:
+            # オブジェクトが反転エリアにある場合
+            # 幅を引く
+            box[0] -= width
+        elif x1 < img_x < x1 + width:
+            # オブジェクトが境界をまたいでいる場合
+            pass
+    
+    return box
+
