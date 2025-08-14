@@ -1,4 +1,9 @@
 
+from typing import Tuple
+from numpy import ndarray
+import cv2
+
+
 def calc_iou(bbox_1, bbox_2):
     '''
     IoUを計算する
@@ -31,3 +36,22 @@ def calc_iou(bbox_1, bbox_2):
         iou = 0
 
     return iou
+
+
+def concat_img(img: ndarray) -> Tuple[ndarray, bool]:
+    '''
+    画像を左右反転させて結合する'''
+    # 左右反転
+    flipped_img = cv2.flip(img, 1)
+
+    # 縦横比に応じて結合
+    if img.shape[0] < img.shape[1]:
+        # 画像の横幅が縦幅より大きい場合
+        concatted_img = cv2.vconcat([img, flipped_img])
+        is_vertical = True    
+    else:
+        # 画像の縦幅が横幅より大きい場合
+        concatted_img = cv2.hconcat([img, flipped_img])
+        is_vertical = False
+    
+    return concatted_img, is_vertical
