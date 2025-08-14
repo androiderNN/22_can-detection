@@ -3,6 +3,10 @@ from typing import Tuple
 from numpy import ndarray
 import cv2
 
+from utils import calc_iou
+
+IOU_THRESH = 0.95
+
 
 def concat_img(img: ndarray) -> ndarray:
     '''
@@ -52,3 +56,39 @@ def calc_original_coor(img_shp: Tuple, box: list) -> list:
             pass
     
     return box
+
+
+def merge_predictions(img_shp: Tuple, preds: list[dict]) -> dict:
+    '''
+    画像を反転して検出した結果から、元の画像でのオブジェクトに変換する
+    preds: [{'category_id': int, 'bbox': list, 'score': float}]'''
+    # 反転前の座標に変換
+    for p in preds:
+        p['bbox'] = calc_original_coor(img_shp, p['bbox'])
+
+    # 信頼度の高い順にソート
+    preds = sorted(preds, key=lambda x: x['score'], reverse=True)
+
+
+    # 信頼度の高いものから順に取り出し、同一のオブジェクトがなければ追加する
+    merged_preds = list()
+
+    for p in preds:
+        # 予測結果が5つ得られた時点で離脱
+        if len(merged_preds) >= 5:
+            break
+
+        # 同じオブジェクトが追加されていれば次に移る
+        box_exist = False
+
+        for op in merged_preds:
+            if calc_iou(p['bbox'], op['bbox']) >= IOU_THRESH:
+                box_exist = True
+                break
+
+        if not box_exist:
+            merged_preds.append(p)
+
+
+    return merged_preds
+
