@@ -7,13 +7,21 @@ import cv2
 def calc_iou(bbox_1, bbox_2):
     '''
     IoUを計算する
-    bboxesのフォーマット: [x_min, y_min, x_max, y_max]'''
+    bboxのフォーマット: [x_min, y_min, width, height]'''
+    # [x_min, y_min, width, height] -> [x_min, y_min, x_max, y_max]
+    box1_x1, box1_y1, box1_w, box1_h = bbox_1
+    box1_x2 = box1_x1 + box1_w
+    box1_y2 = box1_y1 + box1_h
+
+    box2_x1, box2_y1, box2_w, box2_h = bbox_2
+    box2_x2 = box2_x1 + box2_w
+    box2_y2 = box2_y1 + box2_h
 
     # 1. 積集合(intersection)の座標を計算
-    inter_x1 = max(bbox_1[0], bbox_2[0])
-    inter_y1 = max(bbox_1[1], bbox_2[1])
-    inter_x2 = min(bbox_1[2], bbox_2[2])
-    inter_y2 = min(bbox_1[3], bbox_2[3])
+    inter_x1 = max(box1_x1, box2_x1)
+    inter_y1 = max(box1_y1, box2_y1)
+    inter_x2 = min(box1_x2, box2_x2)
+    inter_y2 = min(box1_y2, box2_y2)
 
     # 2. 積集合の面積を計算
     # 幅や高さが負の場合は、重なりがないため面積は0
@@ -22,8 +30,8 @@ def calc_iou(bbox_1, bbox_2):
     intersection_area = inter_width * inter_height
 
     # 3. 各バウンディングボックスの面積を計算
-    bbox_1_area = (bbox_1[2] - bbox_1[0]) * (bbox_1[3] - bbox_1[1])
-    bbox_2_area = (bbox_2[2] - bbox_2[0]) * (bbox_2[3] - bbox_2[1])
+    bbox_1_area = box1_w * box1_h
+    bbox_2_area = box2_w * box2_h
 
     # 4. 和集合(union)の面積を計算
     union_area = bbox_1_area + bbox_2_area - intersection_area
@@ -33,7 +41,7 @@ def calc_iou(bbox_1, bbox_2):
     if union_area > 0:
         iou = intersection_area / union_area
     else:
-        iou = 0
+        iou = 0.0
 
     return iou
 
