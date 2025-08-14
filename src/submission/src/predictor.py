@@ -1,10 +1,11 @@
 import os
-import platform
-
-
+from numpy import ndarray
 import torch
-import numpy as np
 from ultralytics import YOLO
+
+from . import tta_flipconcat
+
+USE_FLIPCONCAT = True
 
 
 def get_device(use_multi_gpus: bool = True):
@@ -29,14 +30,22 @@ class Predictor(object):
         cls.device = get_device()
         return True
 
+
     @classmethod
-    def predict(cls, input):
+    def predict(cls, input: ndarray, use_flipconcat: bool =USE_FLIPCONCAT):
         '''
         予測を行う'''
+        if use_flipconcat:
+            # 反転画像の結合
+            original_shape = input.shape
+            input = tta_flipconcat.concat_img(input)
+
+
+        # 予測
         results = cls.model.predict(
             source=input, 
             imgsz=640,
-            max_det=5,  # Limit to 5 detections.
+            max_det=10 if use_flipconcat else 5,
             save=False,
             device=cls.device,
             verbose=False
@@ -61,5 +70,10 @@ class Predictor(object):
                 "bbox": box.tolist(),
                 "score": float(score)
             })
+
+
+        if use_flipconcat:
+            # 反転画像での予測結果を統合
+            predict_list = tta_flipconcat.merge_predictions(original_shape, predict_list)
 
         return predict_list
