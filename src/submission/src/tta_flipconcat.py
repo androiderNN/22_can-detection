@@ -3,7 +3,7 @@ from typing import Tuple
 from numpy import ndarray
 import cv2
 
-from .utils import calc_iou
+from utils import calc_iou
 
 IOU_THRESH = 0.80
 

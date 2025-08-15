@@ -3,7 +3,7 @@ from numpy import ndarray
 import torch
 from ultralytics import YOLO
 
-from . import tta_flipconcat
+import tta_flipconcat
 
 USE_FLIPCONCAT = True
 
