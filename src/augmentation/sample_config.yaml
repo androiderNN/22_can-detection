@@ -17,24 +17,24 @@ unaugmented:
 # randomhideの設定
 randomhide:
   randomhide: True
-  num_randomhide: 5000
-  n_rndhide_obj: 1
+  num: 5000
+  n_obj: 1
 
 # cropmixの設定
 cropmix:
   cropmix: True
-  num_cropmix: 5000
+  num: 5000
   max_obj_num: 3
-  cropmix_pos_bg_rate: 0.5
-  cropmix_pos_obj_rate: 0.8
+  pos_bg_rate: 0.5
+  pos_obj_rate: 0.8
   shuffle_color: False
 
 # occulusionの設定
 occulusion:
-  make_occulusion: True
-  num_occulusion: 5000
-  n_occulusion_obj: 2
-  occulusion_pos_obj_rate: 0.8
+  occulusion: True
+  num: 5000
+  n_obj: 2
+  pos_obj_rate: 0.8
   shuffle_color: False
 
 # dropoutの設定

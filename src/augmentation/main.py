@@ -4,7 +4,7 @@ import os
 import shutil
 import random
 
-from src.augmentations import randomhide, cropmix, make_occulusion, dropout
+from augmentations import randomhide, cropmix, make_occulusion, dropout
 
 YAML_PATH = 'config.yaml'
 

@@ -5,12 +5,12 @@ import os
 from pathlib import Path
 from PIL import Image, ImageFile
 
-from ..utils.errors import InvalidLabelDataError, LargeOcculusionError
-from ..utils.label import Label, load_label
-from ..utils.coordinate_transform import coor_abs_to_yolo
-from ..utils.split_negative_images import split_negative_objects
-from ..utils.detect_large_occulusion import detect_large_occulusion
-from ..utils.transform_color import transform_color
+from utils.errors import InvalidLabelDataError, LargeOcculusionError
+from utils.label import Label, load_label
+from utils.coordinate_transform import coor_abs_to_yolo
+from utils.split_negative_images import split_negative_objects
+from utils.detect_large_occulusion import detect_large_occulusion
+from utils.transform_color import transform_color
 
 
 def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):

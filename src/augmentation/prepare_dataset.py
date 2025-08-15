@@ -1,7 +1,7 @@
 
 from pathlib import Path
 
-from src.dataset.crop_objects import crop_objects
+from dataset.crop_objects import crop_objects
 
 
 # augmentation用に各オブジェクトを切り出しておく

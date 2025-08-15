@@ -3,7 +3,7 @@ import os
 import shutil
 from PIL import Image
 
-from src.open_image_dataset import extract_labels, crop_objects, download_images, crop_objects_from_automatic_download
+from open_image_dataset import extract_labels, crop_objects, download_images, crop_objects_from_automatic_download
 
 dataset_dir = Path('../../download/dataset_original')
 oi_dir = dataset_dir/'open_image_dataset_v7'
