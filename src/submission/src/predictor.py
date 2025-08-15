@@ -5,7 +5,7 @@ from ultralytics import YOLO
 
 import tta_flipconcat
 
-USE_FLIPCONCAT = True
+USE_FLIPCONCAT = False
 
 
 def get_device(use_multi_gpus: bool = True):
