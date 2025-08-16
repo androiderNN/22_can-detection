@@ -92,27 +92,53 @@ def save_images(dataset: Dataset, img_dir: Path):
     filtered_dataset.draw_labels(img_dir, config=config)
 
 
+def calc_score_by_iou(dataset: Dataset, classes: list):
+    '''
+    iou0.50~0.95でスコアを計算する
+    とりあえずf1スコアを使用'''
+    # 各閾値で結果を取得
+    score = {c: dict() for c in classes}
+
+    for i in range(10):
+        iou = round(0.5 + i*0.05, 2)
+
+        result = dataset.evaluate_detections(
+            'predictions',
+            eval_key='eval',
+            compute_mAP=True,
+            classwise=False,
+            iou=iou,
+            progress=False
+        )
+
+        for c in classes:
+            score[c][iou] = result.metrics([c])['fscore']
+
+    return score
+
+
 def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val'):
     '''
     評価を実行する'''
+    print('\nload dataset')
     dataset = load_dataset(model, dataset_path, split)
 
 
-    # 評価
+    # mAP0.50での評価
+    print('\nevaluate wrong detection classes')
     results = dataset.evaluate_detections(
         'predictions',
         eval_key='eval',
         compute_mAP=True,
-        classwise=False
+        classwise=False,
+        progress=False
     )
-
 
     # 各クラスのrecall/precision出力
     report = results.report()
     report = pd.DataFrame(report).T
     report.sort_values(by='f1-score', axis=0)
     report.to_csv(save_dir/'report.csv')
-
 
     # 誤検出をクラスごとにカウント
     fp, fn, wrong_class = extract_false(results)
@@ -121,7 +147,14 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
     fn.to_csv(save_dir/'fn_count.csv', index=False)
     wrong_class.to_csv(save_dir/'wrong_category.csv', index=False)
 
-
     # ラベル付きの画像を保存
     save_images(dataset, save_dir/'images')
 
+
+    # 閾値0.5~0.95でAP算出
+    print('\ncalculating score')
+    classes = results.classes.tolist()
+    score = calc_score_by_iou(dataset, classes)
+    score = pd.DataFrame(score).T
+    print(score)
+    score.to_csv(save_dir/'score.csv')
