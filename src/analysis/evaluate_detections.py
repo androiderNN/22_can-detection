@@ -2,13 +2,18 @@
 from typing import Tuple
 from pathlib import Path
 from ultralytics import YOLO
+
 import pandas as pd
 from pandas import DataFrame
+
 import fiftyone as fo
 from fiftyone.core.dataset import Dataset
 from fiftyone import ViewField as F
 from fiftyone.utils.eval.coco import COCODetectionResults
 from fiftyone.utils.annotations import DrawConfig
+
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 
 def load_dataset(model: YOLO, dataset_path: Path, split: str ='val'):
@@ -112,7 +117,7 @@ def calc_score_by_iou(dataset: Dataset, classes: list):
         )
 
         for c in classes:
-            score[c][iou] = result.metrics([c])['fscore']
+            score[c][str(iou)] = result.metrics([c])['fscore']
 
     return score
 
@@ -151,10 +156,23 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
     save_images(dataset, save_dir/'images')
 
 
-    # 閾値0.5~0.95でAP算出
+    # 閾値0.5~0.95でscore算出
     print('\ncalculating score')
     classes = results.classes.tolist()
     score = calc_score_by_iou(dataset, classes)
     score = pd.DataFrame(score).T
-    print(score)
-    score.to_csv(save_dir/'score.csv')
+
+    score.sort_values(by='0.5', inplace=True)
+    score.to_csv(save_dir/'f1score.csv')
+
+    # グラフ出力
+    plt.figure(figsize=(8, 25))
+    sns.heatmap(
+        score,
+        vmin=0.5,
+        cmap='Blues',
+        yticklabels=score.index,
+        xticklabels=[round(0.5+0.05*i, 2) for i in range(10)],
+        annot=False
+    )
+    plt.savefig(save_dir/'f1score.png')
