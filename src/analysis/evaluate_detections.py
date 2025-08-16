@@ -175,4 +175,4 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
         xticklabels=[round(0.5+0.05*i, 2) for i in range(10)],
         annot=False
     )
-    plt.savefig(save_dir/'f1score.png')
+    plt.savefig(save_dir/'f1score.png', bbox_inches='tight')
