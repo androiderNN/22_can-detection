@@ -1,4 +1,3 @@
-
 from typing import Tuple
 import random
 import os
@@ -8,8 +7,7 @@ from PIL import Image, ImageFile
 from dpdutils.errors import InvalidLabelDataError, LargeOcculusionError
 from dpdutils.coordinate import coor_xyxy_to_yolo
 from dpdutils.aug.label import Label, load_label
-from dpdutils.aug.split_negative_images import split_negative_objects
-from dpdutils.aug.get_random_object import get_random_negative, get_random_positive
+from dpdutils.aug.get_random_object import ObjectSelector
 from dpdutils.aug.detect_large_occulusion import detect_large_occulusion
 from dpdutils.aug.transform_color import transform_color
 
@@ -133,8 +131,11 @@ def make_occulusion(
     
     n_occulde_obj: 1枚の背景に貼り付けるオブジェクトの最大個数
     pos_obj_rate: オブジェクトに陽性画像を使用する割合'''
-    # 陰性画像のバリデーション分割
-    neg_objs = split_negative_objects(neg_obj_img_dir)
+    # ObjectSelectorのインスタンス化
+    object_selector = ObjectSelector(
+        cropped_objects_dir=pos_obj_img_dir,
+        negative_objects_dir=neg_obj_img_dir,
+    )
 
     # train/valごとに実行
     for train_set in ['train', 'val']:
@@ -142,8 +143,6 @@ def make_occulusion(
 
         # パスの設定
         bg_names = [i[:-4] for i in os.listdir(input_dataset/'images'/train_set)]
-        pos_obj_list = os.listdir(pos_obj_img_dir/train_set)
-
 
         # 試行回数の設定
         n_occl = num_occulude if train_set == 'train' else num_occulude//10
@@ -178,11 +177,11 @@ def make_occulusion(
                 # 乱数で陽性オブジェクトを使用するか決定する
                 if random.random() < pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
-                    class_id, img_path = get_random_positive(pos_obj_img_dir, train_set)
+                    class_id, img_path = object_selector.get_random_positive(train_set)
                     pos_obj_paths.append((class_id, img_path))
                 else:
                     # 陰性オブジェクトを使用する場合
-                    img_path = get_random_negative(neg_obj_img_dir, train_set)
+                    img_path = object_selector.get_random_negative(train_set)
                     neg_obj_paths.append((-1, img_path))
 
             # 陽性オブジェクトと陰性オブジェクトを統合する
@@ -207,4 +206,3 @@ def make_occulusion(
 
 
         print(f'finished generating {train_set} occulusion')
-
