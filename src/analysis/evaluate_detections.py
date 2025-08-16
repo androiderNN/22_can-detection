@@ -2,6 +2,7 @@
 from typing import Tuple
 from pathlib import Path
 from ultralytics import YOLO
+import json
 
 import pandas as pd
 from pandas import DataFrame
@@ -68,10 +69,19 @@ def extract_false(results: COCODetectionResults) -> Tuple[DataFrame, DataFrame, 
     fn = pd.DataFrame(fn, columns=['category', 'num_fp'])
 
 
-    # 誤分類のデータフレーム化
-    wrong_class = pd.DataFrame(wrong_class, columns=['true', 'pred'])
+    # 誤分類のdict化
+    wc = dict()
 
-    return fp, fn, wrong_class
+    for truth, pred in wrong_class:
+        if truth in wc.keys():
+            if pred in wc[truth].keys():
+                wc[truth][pred] += 1
+            else:
+                wc[truth][pred] = 1
+        else:
+            wc[truth] = {pred: 1}
+
+    return fp, fn, wc
 
 
 def save_images(dataset: Dataset, img_dir: Path):
@@ -150,7 +160,9 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
 
     fp.to_csv(save_dir/'fp_count.csv', index=False)
     fn.to_csv(save_dir/'fn_count.csv', index=False)
-    wrong_class.to_csv(save_dir/'wrong_category.csv', index=False)
+    
+    with open(save_dir/'wrong_category.json', 'w') as f:
+        json.dump(wrong_class, f, indent=2)
 
     # ラベル付きの画像を保存
     save_images(dataset, save_dir/'images')
