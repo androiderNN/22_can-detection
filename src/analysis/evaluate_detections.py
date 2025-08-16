@@ -152,7 +152,7 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
     # 各クラスのrecall/precision出力
     report = results.report()
     report = pd.DataFrame(report).T
-    report.sort_values(by='f1-score', axis=0)
+    report.sort_values(by='f1-score', axis=0, inplace=True)
     report.to_csv(save_dir/'report.csv')
 
     # 誤検出をクラスごとにカウント
