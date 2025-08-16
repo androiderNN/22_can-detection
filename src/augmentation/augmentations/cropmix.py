@@ -143,11 +143,9 @@ def cropmix(
     neg_bgs = split_negative_backgrounds(neg_bg_img_dir)
 
     # ObjectSelectorのインスタンス化
-    pickup_categories = ['lemon_soda3_380ml', 'sweet_coffe4_170ml']
-    object_provider = ObjectSelector(
+    object_selector = ObjectSelector(
         cropped_objects_dir=pos_obj_img_dir,
         negative_objects_dir=neg_obj_img_dir,
-        pickup_categories=pickup_categories
     )
 
     # train/valごとにcropmix実行
@@ -191,11 +189,11 @@ def cropmix(
                 # 乱数で陽性オブジェクトを使用するか決定する
                 if random.random() < pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
-                    class_id, img_path = object_provider.get_random_positive(train_set)
+                    class_id, img_path = object_selector.get_random_positive(train_set)
                     pos_obj_paths.append((class_id, img_path))
                 else:
                     # 陰性オブジェクトを使用する場合
-                    img_path = object_provider.get_random_negative(train_set)
+                    img_path = object_selector.get_random_negative(train_set)
                     neg_obj_paths.append((-1, img_path))
 
             # 陽性オブジェクトと陰性オブジェクトを統合する
