@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 from PIL import Image
 
-from utils.label import Label, load_label
+from dpdutils.aug.label import Label, load_label
 
 
 def get_next_object(x: int, img_width: int, labels: list[Label], direction: str):

@@ -5,7 +5,7 @@ from PIL import Image
 
 from dpdutils.category_name import get_category_names, classid_to_category
 
-from utils.label import load_label
+from dpdutils.aug.label import load_label
 
 
 def crop_objects(dataset_path: Path, save_dir: Path):

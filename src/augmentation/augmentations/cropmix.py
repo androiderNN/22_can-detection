@@ -4,16 +4,14 @@ import os
 import random
 from pathlib import Path
 from PIL import Image
-from sklearn.model_selection import train_test_split
 
-from dpdutils.coordinate_transform import coor_xyxy_to_yolo
-
-from utils.errors import InvalidLabelDataError, LargeOcculusionError
-from utils.label import Label, load_label
-from utils.split_negative_images import split_negative_backgrounds, split_negative_objects
-from utils.get_random_object import get_random_negative, get_random_positive
-from utils.detect_large_occulusion import detect_large_occulusion
-from utils.transform_color import transform_color
+from dpdutils.errors import InvalidLabelDataError, LargeOcculusionError
+from dpdutils.coordinate import coor_xyxy_to_yolo
+from dpdutils.aug.label import Label, load_label
+from dpdutils.aug.split_negative_images import split_negative_backgrounds, split_negative_objects
+from dpdutils.aug.get_random_object import get_random_negative, get_random_positive
+from dpdutils.aug.detect_large_occulusion import detect_large_occulusion
+from dpdutils.aug.transform_color import transform_color
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int, shrink_obj: bool =False):
