@@ -16,7 +16,8 @@ from utils.transform_color import transform_color
 
 def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):
     '''
-    1オブジェクトをコピペする'''
+    1オブジェクトをコピペする
+    オブジェクトが負例でない場合はアノテーションの文字列を返す'''
     obj_width, obj_height = obj_img.size
 
     # 貼り付け先の座標の決定
@@ -38,11 +39,14 @@ def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: i
     bg_img.paste(obj_img, (x, y))
 
     # ラベル作成
-    obj_annot = [obj_class] + coor_xyxy_to_yolo(bg_img.size, [x, y, x + obj_img.size[0], y + obj_img.size[1]])
-    obj_annot = [str(i) for i in obj_annot]
-    obj_annot = ' '.join(obj_annot) + '\n'
+    if obj_class != -1:
+        obj_annot = [obj_class] + coor_xyxy_to_yolo(bg_img.size, [x, y, x + obj_img.size[0], y + obj_img.size[1]])
+        obj_annot = [str(i) for i in obj_annot]
+        obj_annot = ' '.join(obj_annot) + '\n'
 
-    return obj_annot
+        return obj_annot
+    else:
+        return
 
 
 def make_occulusion_image(
@@ -89,8 +93,9 @@ def make_occulusion_image(
             continue
 
 
-        # ラベル追加
-        pasted_annot.append(obj_label)
+        # オブジェクトがラベルを返した場合は追加
+        if obj_label:
+            pasted_annot.append(obj_label)
 
         # 貼り付け先オブジェクトを選択肢から除外
         labels.remove(target_obj)
