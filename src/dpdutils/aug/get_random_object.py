@@ -6,7 +6,7 @@ from dpdutils import category_name
 
 from .split_negative_images import split_negative_objects
 
-PICKUP_CATEGORY = ['lemon_soda3_380ml', 'sweet_coffe4_170ml']
+PICKUP_CATEGORY = ['lemon_soda3_380ml', 'sweet_coffe4_170ml', 'sweet_coffe4_185ml', 'kabosu_juice1_190ml', 'black_coffe4_390ml', 'energy_drink1_190ml']
 
 
 class ObjectSelector:
@@ -28,7 +28,7 @@ class ObjectSelector:
         self.negative_object_names = split_negative_objects(negative_objects_dir)
 
         # 陽性オブジェクト抽出時に、一部のカテゴリの抽出確率を上げて枚数を増やす
-        self.pickup_list = self.category_names + pickup_categories * 2
+        self.pickup_list = self.category_names + pickup_categories
 
 
     def get_random_negative(self, split: str) -> Path:
