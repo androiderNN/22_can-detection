@@ -43,7 +43,7 @@ def extract_false(results: COCODetectionResults) -> Tuple[DataFrame, DataFrame, 
             fp.append(det[1])
         elif det[1] == '(none)':
             fn.append(det[0])
-        else:
+        elif det[0] != det[1]:
             wrong_class.append(det)
 
 
