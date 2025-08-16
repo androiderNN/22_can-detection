@@ -1,9 +1,9 @@
 import yaml
 import os
 from pathlib import Path
-from numpy import ndarray
-import cv2
 from ultralytics import YOLO
+
+from evaluate_detections import evaluate
 
 
 def load_config() -> dict:
@@ -63,23 +63,21 @@ def main():
     # 設定の読み込み
     args = load_config()
 
-    # 保存先ディレクトリの作成
+    # # 保存先ディレクトリの作成
     save_dir = args['save_dir']
 
     if os.path.exists(save_dir):
         raise FileExistsError
     else:
         os.makedirs(save_dir)
-        os.mkdir(save_dir/'labels')
 
 
     # モデルのロード
     model = load_model(args['trial_path'])
 
-    # 予測と保存
-    save_predictions(model, args['dataset_path'], args['save_dir'])
 
-    print('prediction finished.')
+    # 分析
+    evaluate(args['dataset_path'], model)
 
 
 if __name__ == '__main__':
