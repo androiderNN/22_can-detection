@@ -82,7 +82,6 @@ def save_images(dataset: Dataset, img_dir: Path):
     # 保存
     config = DrawConfig(
         {
-            'show_object_attrs': False,
             'show_all_confidences': True,
             'font_size': 13,
             'per_object_label_colors': True,
@@ -90,7 +89,7 @@ def save_images(dataset: Dataset, img_dir: Path):
         }
     )
 
-    filtered_dataset.draw_labels(img_dir)
+    filtered_dataset.draw_labels(img_dir, config=config)
 
 
 def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val'):
