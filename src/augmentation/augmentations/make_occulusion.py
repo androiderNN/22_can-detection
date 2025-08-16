@@ -10,6 +10,7 @@ from dpdutils.coordinate_transform import coor_xyxy_to_yolo
 from utils.errors import InvalidLabelDataError, LargeOcculusionError
 from utils.label import Label, load_label
 from utils.split_negative_images import split_negative_objects
+from utils.get_random_object import get_random_negative, get_random_positive
 from utils.detect_large_occulusion import detect_large_occulusion
 from utils.transform_color import transform_color
 
@@ -178,18 +179,15 @@ def make_occulusion(
                 # 乱数で陽性オブジェクトを使用するか決定する
                 if random.random() < pos_obj_rate:
                     # 陽性オブジェクトを使用する場合
-                    obj = random.choice(pos_obj_list)
-                    pos_obj_paths.append(pos_obj_img_dir/train_set/obj)
+                    class_id, img_path = get_random_positive(pos_obj_img_dir, train_set)
+                    pos_obj_paths.append((class_id, img_path))
                 else:
                     # 陰性オブジェクトを使用する場合
-                    obj = random.choice(neg_objs[train_set])
-                    neg_obj_paths.append(neg_obj_img_dir/obj)
+                    img_path = get_random_negative(neg_obj_img_dir, train_set)
+                    neg_obj_paths.append((-1, img_path))
 
             # 陽性オブジェクトと陰性オブジェクトを統合する
             # (クラスid, パス)の形式に変換する 陰性オブジェクトのクラスは-1
-            pos_obj_paths = [(p.stem.split('_')[0], p) for p in pos_obj_paths]
-            neg_obj_paths = [(-1, p) for p in neg_obj_paths]
-
             obj_paths = pos_obj_paths + neg_obj_paths
 
 
