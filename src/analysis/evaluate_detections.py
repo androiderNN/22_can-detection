@@ -5,7 +5,10 @@ from ultralytics import YOLO
 import pandas as pd
 from pandas import DataFrame
 import fiftyone as fo
+from fiftyone.core.dataset import Dataset
+from fiftyone import ViewField as F
 from fiftyone.utils.eval.coco import COCODetectionResults
+from fiftyone.utils.annotations import DrawConfig
 
 
 def load_dataset(model: YOLO, dataset_path: Path, split: str ='val'):
@@ -66,6 +69,30 @@ def extract_false(results: COCODetectionResults) -> Tuple[DataFrame, DataFrame, 
     return fp, fn, wrong_class
 
 
+def save_images(dataset: Dataset, img_dir: Path):
+    '''
+    誤検出された画像を保存する'''
+    # fp/fnが存在する画像の抽出
+    fp_ids = dataset.filter_labels("predictions", F("eval") == "fp").values("id")
+    fn_ids = dataset.filter_labels("ground_truth", F("eval") == "fn").values("id")
+    error_ids = set(fp_ids) | set(fn_ids)
+
+    filtered_dataset = dataset.select(error_ids)
+
+    # 保存
+    config = DrawConfig(
+        {
+            'show_object_attrs': False,
+            'show_all_confidences': True,
+            'font_size': 13,
+            'per_object_label_colors': True,
+            'bbox_alpha': 0.6
+        }
+    )
+
+    filtered_dataset.draw_labels(img_dir)
+
+
 def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val'):
     '''
     評価を実行する'''
@@ -95,5 +122,6 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
     wrong_class.to_csv(save_dir/'wrong_category.csv', index=False)
 
 
-
+    # ラベル付きの画像を保存
+    save_images(dataset, save_dir/'images')
 
