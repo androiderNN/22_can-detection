@@ -102,7 +102,8 @@ def evaluate(model: YOLO, dataset_path: Path, save_dir: Path, split: str ='val')
     results = dataset.evaluate_detections(
         'predictions',
         eval_key='eval',
-        compute_mAP=True
+        compute_mAP=True,
+        classwise=False
     )
 
 
