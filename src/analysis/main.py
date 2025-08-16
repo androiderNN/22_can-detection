@@ -1,6 +1,7 @@
 import yaml
 import os
 from pathlib import Path
+import shutil
 from ultralytics import YOLO
 
 from evaluate_detections import evaluate
@@ -75,9 +76,8 @@ def main():
     # モデルのロード
     model = load_model(args['trial_path'])
 
-
     # 分析
-    evaluate(args['dataset_path'], model)
+    evaluate(model, args['dataset_path'], args['save_dir'])
 
 
 if __name__ == '__main__':
