@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from .coordinate_transform import coor_yolo_to_abs
+from dpdutils.coordinate_transform import coor_yolo_to_xyxy
 
 
 class Label:
@@ -21,7 +21,7 @@ class Label:
         self.size = (int(shape[0] * coor_yolo[2]), int(shape[1] * coor_yolo[3]))
 
         # 座標の変換
-        self.coor_abs = coor_yolo_to_abs(shape, coor_yolo)
+        self.coor_abs = coor_yolo_to_xyxy(shape, coor_yolo)
 
     def make_writable_format(self):
         l = [self.class_id] + self.coor_yolo

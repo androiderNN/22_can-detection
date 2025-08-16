@@ -5,9 +5,10 @@ import os
 from pathlib import Path
 from PIL import Image, ImageFile
 
+from dpdutils.coordinate_transform import coor_xyxy_to_yolo
+
 from utils.errors import InvalidLabelDataError, LargeOcculusionError
 from utils.label import Label, load_label
-from utils.coordinate_transform import coor_abs_to_yolo
 from utils.split_negative_images import split_negative_objects
 from utils.detect_large_occulusion import detect_large_occulusion
 from utils.transform_color import transform_color
@@ -37,7 +38,7 @@ def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: i
     bg_img.paste(obj_img, (x, y))
 
     # ラベル作成
-    obj_annot = [obj_class] + coor_abs_to_yolo(bg_img.size, [x, y, x + obj_img.size[0], y + obj_img.size[1]])
+    obj_annot = [obj_class] + coor_xyxy_to_yolo(bg_img.size, [x, y, x + obj_img.size[0], y + obj_img.size[1]])
     obj_annot = [str(i) for i in obj_annot]
     obj_annot = ' '.join(obj_annot) + '\n'
 

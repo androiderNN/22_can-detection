@@ -1,5 +1,5 @@
 
-def coor_yolo_to_abs(shp: list, coor_yolo: list[float]):
+def coor_yolo_to_xyxy(shp: list, coor_yolo: list[float]):
     '''
     YOLOの相対座標を絶対座標に変換する'''
     img_width, img_height = shp
@@ -24,7 +24,7 @@ def coor_yolo_to_abs(shp: list, coor_yolo: list[float]):
     return coor_abs
 
 
-def coor_abs_to_yolo(shp: list, coor_abs: list[float]):
+def coor_xyxy_to_yolo(shp: list, coor_abs: list[float]):
     '''
     絶対座標をYOLO形式に変換する'''
     img_width, img_height = shp
