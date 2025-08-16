@@ -13,11 +13,14 @@ def load_config() -> dict:
         args = yaml.safe_load(f)
 
     # データセットのパス指定
-    args['dataset_path'] = Path(args['dataset_path'])/'images'/args['img_set']
+    args['dataset_path'] = Path(args['dataset_path'])
+    args['img_dir'] = args['dataset_path']/'images'/args['img_set']
 
     # 使用するモデルのパス指定
-    trial_path = os.path.join(args['runs_path'], args['trial_name'])
-    args['trial_path'] = Path(trial_path)
+    args['trial_path'] = Path(args['trial_path'])
+
+    # 保存先のパス設定
+    args['save_dir'] = args['trial_path']/args['save_dir']
 
     return args
 
@@ -32,30 +35,28 @@ def load_model(trial_path: Path) -> YOLO:
     return model
 
 
-def get_image_names(dataset_path: Path) -> list:
+def save_predictions(model, dataset_path, save_dir):
     '''
-    画像名のリストを返す'''
-    pass
+    検出とその結果の保存を行う
+    class_id, x, y, w, h, conf形式'''
+    img_dir = dataset_path/'images/val'
 
+    os.mkdir(save_dir/'labels')
 
-def predict_and_save(model: YOLO, img: Path, save_dir: Path) -> None:
-    '''
-    予測と結果の保存をおこなう'''
-    img_name = img.stem
+    images = os.listdir(img_dir)
+    for img in images:
+        result = model(img_dir/img, max_det=5, verbose=False)[0]
 
-    # 予測
-    result = model(
-        source=img,
-        max_det=5,
-    )
+        category = result.boxes.cls.int().tolist()
+        coors = result.boxes.xywh.round().int().tolist()
+        conf = result.boxes.conf.tolist()
 
-    # 結果の保存
-    result[0].save(filename=save_dir/'images'/f'{img_name}.jpg')
+        lines = [[category[i]]+coors[i]+[conf[i]] for i in range(len(category))]
+        lines = [[str(i) for i in l] for l in lines]
+        lines = [' '.join(l)+'\n' for l in lines]
 
-    result[0].save_txt(
-        save_dir/'labels'/f'{img_name}.txt',
-        save_conf=True
-    )
+        with open(save_dir/f'labels/{img.split('.')[0]}.txt', 'w') as f:
+            f.writelines(lines)
 
 
 def main():
@@ -63,18 +64,12 @@ def main():
     args = load_config()
 
     # 保存先ディレクトリの作成
-    dirname = args['dir_name']
-
-    if dirname == '' or dirname is None:
-        save_dir = args['trial_path']/'detect'
-    else:
-        save_dir = args['trial_path']/'detect'/dirname
+    save_dir = args['save_dir']
 
     if os.path.exists(save_dir):
         raise FileExistsError
     else:
         os.makedirs(save_dir)
-        os.mkdir(save_dir/'images')
         os.mkdir(save_dir/'labels')
 
 
@@ -82,11 +77,7 @@ def main():
     model = load_model(args['trial_path'])
 
     # 予測と保存
-    img_names = [i for i in os.listdir(args['dataset_path']) if i.endswith('.jpg')]
-
-    for img_name in img_names:
-        img_path = args['dataset_path']/img_name
-        predict_and_save(model, img_path, save_dir)
+    save_predictions(model, args['dataset_path'], args['save_dir'])
 
     print('prediction finished.')
 
