@@ -58,9 +58,9 @@ def crop_objects(img_dir, save_dir, model_path):
         objects = detect_objects(model, img)
 
         # クロップと保存
-        for i, coor in enumerate(objects):
+        for j, coor in enumerate(objects):
             obj_img = img.crop(coor)
-            obj_img.save(save_dir/f'{img_path.stem}_{i}.jpg')
+            obj_img.save(save_dir/f'{img_path.stem}_{j}.jpg')
 
             c += 1
 
