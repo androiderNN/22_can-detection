@@ -37,7 +37,8 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     # オブジェクトが背景画像より大きい場合
     if x_max < 0 or y_max < 0:
         # オブジェクトを1/3にリサイズして再度貼り付け
-        obj_img = obj_img.resize((obj_img.size[0]//3, obj_img.size[1]//3))
+        n = max(obj_img.size[0]//bg_img.size[0], obj_img.size[1]//bg_img.size[1]) + 2
+        obj_img = obj_img.resize((obj_img.size[0]//n, obj_img.size[1]//n))
         x_max = bg_img.size[0] - obj_img.size[0]
         y_max = bg_img.size[1] - obj_img.size[1]
 
