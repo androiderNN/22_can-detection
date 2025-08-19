@@ -21,7 +21,7 @@ def split_negative_backgrounds(neg_bg_img_dir: Path, test_size: float =TEST_SIZE
 def split_negative_objects(neg_obj_img_dir: Path, test_size: float =TEST_SIZE, random_state: int =RANDOM_STATE) -> dict[str: list]:
     '''
     陰性オブジェクト画像をtrain/validation分割して返す'''
-    neg_obj_list = [i for i in os.listdir(neg_obj_img_dir) if i[-4:] == '.jpg']
+    neg_obj_list = [i for i in os.listdir(neg_obj_img_dir)]
 
     neg_objs = dict()
     neg_objs['train'], neg_objs['val'] = train_test_split(neg_obj_list, test_size=test_size, random_state=random_state)
