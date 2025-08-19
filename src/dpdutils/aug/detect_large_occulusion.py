@@ -1,11 +1,11 @@
 
-def detect_large_occulusion(down_obj_coor: list[int], up_obj_coor: list[int]) -> bool:
+def detect_large_occulusion(down_obj_coor: list[int], up_obj_coor: list[int], width_thresh: float =0.9, iou_thresh: float =0.5) -> bool:
     '''
     貼り付けによってオブジェクトがどの程度隠れるかを判定する
     Trueを返すのは以下の場合
         2頂点が隠れる
         幅/高さの9割以上が隠れる
-        面積の7割以上が隠れる'''
+        面積の5割以上が隠れる'''
     u_x1, u_y1, u_x2, u_y2 = up_obj_coor
     d_x1, d_y1, d_x2, d_y2 = down_obj_coor
 
@@ -51,10 +51,10 @@ def detect_large_occulusion(down_obj_coor: list[int], up_obj_coor: list[int]) ->
 
     # 判定
     # cover_rateには左右と上下の隠蔽率2数値が入っている
-    if max(cover_rate) >= 0.9:
+    if max(cover_rate) >= width_thresh:
         return True
     
-    if cover_rate[0] * cover_rate[1] > 0.5:
+    if cover_rate[0] * cover_rate[1] > iou_thresh:
         return True
 
 
