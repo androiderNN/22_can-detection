@@ -60,7 +60,7 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     # オブジェクトの重なりが大きい場合はやりなおし
     for l in labels:
         # 既存の各オブジェクトについて判定
-        if detect_large_occulusion(l.coor_abs, label.coor_abs):
+        if detect_large_occulusion(l.coor_abs, label.coor_abs, width_thresh=0.4, iou_thresh=0.2):
             raise LargeOcculusionError
 
 

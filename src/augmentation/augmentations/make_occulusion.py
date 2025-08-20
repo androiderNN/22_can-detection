@@ -31,7 +31,7 @@ def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: i
     # オブジェクトの重なりが大きい場合は離脱
     paste_coor = [x, y, x + obj_width, y + obj_height]
 
-    if detect_large_occulusion(target_obj.coor_abs, paste_coor):
+    if detect_large_occulusion(target_obj.coor_abs, paste_coor, width_thresh=0.4, iou_thresh=0.2):
         raise LargeOcculusionError
 
 
