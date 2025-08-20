@@ -18,9 +18,24 @@ def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: i
     '''
     1オブジェクトをコピペする
     オブジェクトが負例でない場合はアノテーションの文字列を返す'''
-    obj_width, obj_height = obj_img.size
+    # オブジェクトを背景の縦幅の1/5以上の範囲で縮小
+    max_div = int(obj_img.size[1] // (bg_img.size[1]/5))
+    max_div = max(max_div, 1)
+
+    min_div = int(obj_img.size[1] // (bg_img.size[1]))
+    min_div = max(max_div, 1)
+
+    if max_div == 1:
+        div = 1
+    else:
+        div = random.randint(min_div, max_div)
+
+    obj_img = obj_img.resize((obj_img.size[0]//div, obj_img.size[1]//div))
+
 
     # 貼り付け先の座標の決定
+    obj_width, obj_height = obj_img.size
+
     x = random.randint(target_obj.coor_abs[0] - obj_width, target_obj.coor_abs[2])
     y = random.randint(target_obj.coor_abs[1] - obj_height, target_obj.coor_abs[3])
 
