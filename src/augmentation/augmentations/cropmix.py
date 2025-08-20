@@ -22,6 +22,21 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     
     labels: 既存のオブジェクトのラベルリスト
     obj_class: オブジェクトのクラス オブジェクトが検出対象でない場合は-1'''
+    # オブジェクトを背景の縦幅の1/5以上の範囲で縮小
+    max_div = int(obj_img.size[1] // (bg_img.size[1]/5))
+    max_div = max(max_div, 1)
+
+    min_div = int(obj_img.size[1] // (bg_img.size[1]))
+    min_div = max(max_div, 1)
+
+    if max_div == 1:
+        div = 1
+    else:
+        div = random.randint(min_div, max_div)
+
+    obj_img = obj_img.resize((obj_img.size[0]//div, obj_img.size[1]//div))
+
+
     # オブジェクトの縮小
     if shrink_obj:
         # 最小サイズは100px
@@ -35,15 +50,6 @@ def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_clas
     # 座標取得
     x_max = bg_img.size[0] - obj_img.size[0]
     y_max = bg_img.size[1] - obj_img.size[1]
-
-    # オブジェクトが背景画像より大きい場合
-    if x_max < 0 or y_max < 0:
-        # オブジェクトを1/3にリサイズして再度貼り付け
-        n = max(obj_img.size[0]//bg_img.size[0], obj_img.size[1]//bg_img.size[1]) + 2
-        obj_img = obj_img.resize((obj_img.size[0]//n, obj_img.size[1]//n))
-        x_max = bg_img.size[0] - obj_img.size[0]
-        y_max = bg_img.size[1] - obj_img.size[1]
-
 
     # 貼り付け座標決定
     x = random.randint(0, x_max)
