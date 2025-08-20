@@ -9,7 +9,9 @@ from dpdutils.coordinate import coor_xyxy_to_yolo
 from dpdutils.aug.label import Label, load_label
 from dpdutils.aug.get_random_object import ObjectSelector
 from dpdutils.aug.detect_large_occulusion import detect_large_occulusion
-from dpdutils.aug.transform_color import transform_color
+from dpdutils.aug.transform_color import transform_color, image_transformer
+
+IMGTRANS = image_transformer()
 
 
 def paste_one_obj(bg_img: Image, target_obj: Label, obj_img: Image, obj_class: int):
@@ -78,7 +80,9 @@ def make_occulusion_image(
         obj_img = Image.open(obj_path)
 
 
-        # 陰性オブジェクトの場合色入れ替え
+        # オブジェクトのオーグメンテーション
+        obj_img = IMGTRANS.transform(obj_img)
+
         if shuffle_color and obj_class == -1:
             obj_img = transform_color(obj_img)
 

@@ -10,7 +10,9 @@ from dpdutils.aug.label import Label, load_label
 from dpdutils.aug.split_negative_images import split_negative_backgrounds
 from dpdutils.aug.get_random_object import ObjectSelector
 from dpdutils.aug.detect_large_occulusion import detect_large_occulusion
-from dpdutils.aug.transform_color import transform_color
+from dpdutils.aug.transform_color import transform_color, image_transformer
+
+IMGTRANS = image_transformer()
 
 
 def paste_one_image(bg_img: Image, labels: list[Label], obj_img: Image, obj_class: int, shrink_obj: bool =False):
@@ -97,7 +99,9 @@ def cropmix_one_image(
         obj_img = Image.open(obj_path)
 
 
-        # 陰性オブジェクトの場合色入れ替え
+        # オブジェクトのオーグメンテーション
+        obj_img = IMGTRANS.transform(obj_img)
+
         if shuffle_color and obj_class == -1:
             obj_img = transform_color(obj_img)
 
