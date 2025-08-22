@@ -184,6 +184,8 @@ def make_occulusion(
             bg_img_path = input_dataset/'images'/train_set/f'{bg_name}.jpg'
             bg_img = Image.open(bg_img_path)
 
+            bg_img = bg_img.convert('RGBA')
+
             bg_label_path = input_dataset/'labels'/train_set/f'{bg_name}.txt'
             labels = load_label(bg_img.size, bg_label_path)
 
@@ -218,6 +220,7 @@ def make_occulusion(
 
 
             # 保存
+            bg_img = bg_img.convert('RGB')
             bg_img.save(output_dataset/'images'/train_set/f'{bg_name}_occulusion.jpg')
 
             with open(output_dataset/'labels'/train_set/f'{bg_name}_occulusion.txt', 'w') as f:

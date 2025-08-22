@@ -92,6 +92,7 @@ def cropmix_one_image(
     pos_obj_paths: 貼り付ける陽性オブジェクトのパスのリスト
     neg_obj_paths: 貼り付ける陰性オブジェクトのパスのリスト'''
     bg_img = Image.open(bg_img_path)
+    bg_img = bg_img.convert('RGBA')
 
     # n_obj回貼り付けられるまで繰り返す
     # 10回貼り付けエラーが生じたら終了する
@@ -126,6 +127,7 @@ def cropmix_one_image(
     if i == 0:
         raise InvalidLabelDataError
 
+    bg_img = bg_img.convert('RGB')
     return bg_img, labels
 
 
