@@ -25,23 +25,23 @@ class image_transformer:
     def __init__(self):
         '''
         検出対象のオブジェクト向けに明るさ等を変更する'''
-        self.bricont = albu.RandomBrightnessContrast((-0.1, 0.1), (-0.2, 0.2), p=1)
+        self.bricont = albu.RandomBrightnessContrast((-0.15, 0.15), (-0.3, 0.3), p=1)
 
         self.transforms = [
             albu.Blur(p=1),
-            albu.RandomSunFlare(src_radius=200, num_flare_circles_range=(3,4), p=1),
-            albu.RandomShadow(p=1)
+            # albu.RandomSunFlare(src_radius=200, num_flare_circles_range=(3,4), p=1),
+            # albu.RandomShadow(p=1)
         ]
 
 
     def transform(self, img: Image):
         '''
         画像にオーグメンテーションをかける'''
-        trans = albu.OneOf(transforms=self.transforms, p=0.5)
-
         img = np.array(img)
-        img = self.bricont(image=img)['image']
-        img[:,:,:3] = trans(image=img[:,:,:3])['image']
-        img = Image.fromarray(img)
 
+        img = self.bricont(image=img)['image']
+        # trans = albu.OneOf(transforms=self.transforms, p=0.1)
+        # img[:,:,:3] = trans(image=img[:,:,:3])['image']
+
+        img = Image.fromarray(img)
         return img
